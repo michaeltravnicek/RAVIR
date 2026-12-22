@@ -1,0 +1,209 @@
+"""Porovnání předzpracování IR snímků: CLAHE vs. black top-hat (odstranění nerovnoměrného osvětlení).
+
+  python preprocess_compare.py                      # 3 snímky s nejnerovnoměrnějším osvětlením
+  python preprocess_compare.py --names IR_Case_011.png IR_Case_020.png
+  python preprocess_compare.py --se 31 61 --clip 2.0 --tile 8
+  python preprocess_compare.py --methods orig clahe+bth61 nlm+clahe+bth61 frangi nlm+clahe+frangi
+
+Výstup: preprocess_compare.png (mřížka) + tabulka metrik přes všechny trénovací snímky.
+
+Metody
+- CLAHE: lokální vyrovnání histogramu. Zesílí kontrast, ale nerovnoměrné osvětlení jen zmírní.
+- black top-hat(SE): closing(img) - img. Closing velkým elementem "zalije" tmavé cévy -> odhad pozadí;
+  rozdíl nechá jen tmavé struktury užší než SE (cévy jsou světlé na černém pozadí). Pozadí i jeho
+  osvětlení zmizí úplně, s ním ale i textura sítnice.
+- korekce pozadí(SE): img - closing(img) + průměr. Stejný odhad pozadí, ale výsledek si zachová
+  vzhled snímku (cévy tmavé, textura zůstává), jen se srovná osvětlení.
+- NLM / bilateral: odšumění, potlačí zrnitost pozadí a zachová okraje cév.
+- Frangi: vesselness z Hessovy matice - reaguje na protáhlý tvar, ne jen na tmavost.
+
+Metriky (počítané s pomocí masek cév)
+- CNR: |průměr pozadí - průměr cév| / std pozadí. Vyšší = cévy lépe odlišitelné.
+- nerovnoměrnost: std průměrů pozadí v blocích 8x8 / (p99 - p1) celého snímku. Nižší = rovnoměrnější.
+"""
+import argparse
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+ROOT = Path(__file__).parent / "RAVIR Dataset" / "train"
+
+
+# ---------------------------------------------------------------- metody
+def clahe(img, clip=2.0, tile=8):
+    return cv2.createCLAHE(clipLimit=clip, tileGridSize=(tile, tile)).apply(img)
+
+
+def disk(k):
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k))
+
+
+def black_tophat(img, k):
+    return cv2.morphologyEx(img, cv2.MORPH_BLACKHAT, disk(k))
+
+
+def background_correct(img, k):
+    bg = cv2.morphologyEx(img, cv2.MORPH_CLOSE, disk(k)).astype(np.float32)
+    out = img.astype(np.float32) - bg + bg.mean()
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def denoise_nlm(img, h=7):
+    """Non-local means: průměruje podobné záplaty z okolí -> potlačí zrnitost, okraje cév drží."""
+    return cv2.fastNlMeansDenoising(img, None, h=h, templateWindowSize=7, searchWindowSize=21)
+
+
+def denoise_bilateral(img, sigma_color=25, sigma_space=5):
+    return cv2.bilateralFilter(img, d=0, sigmaColor=sigma_color, sigmaSpace=sigma_space)
+
+
+def frangi(img, sigmas=(1, 2, 3, 5, 8)):
+    """Frangiho vesselness: z Hessovy matice v několika měřítkách hledá protáhlé (tubulární) tmavé
+    struktury. Kulaté skvrny a zrnitost potlačí, protože nemají protáhlý tvar.
+    sigmas ~ poloměr cévy; nejširší cévy mají ~31 px -> poloměr ~15, sigma ~8 stačí."""
+    from skimage.filters import frangi as sk_frangi
+    out = sk_frangi(img.astype(np.float32) / 255.0, sigmas=sigmas, black_ridges=True)
+    return out.astype(np.float32)
+
+
+def pipeline(spec, args):
+    """Řetězec kroků oddělených '+', např. "nlm+clahe+bth61"."""
+    steps = []
+    labels = []
+    for s in spec.split("+"):
+        if s == "orig":
+            steps.append(lambda x: x); labels.append("original")
+        elif s == "clahe":
+            steps.append(lambda x: clahe(x, args.clip, args.tile)); labels.append("CLAHE")
+        elif s == "nlm":
+            steps.append(lambda x: denoise_nlm(x, args.nlm_h)); labels.append(f"NLM (h {args.nlm_h})")
+        elif s == "bilat":
+            steps.append(denoise_bilateral); labels.append("bilateral")
+        elif s == "frangi":
+            sig = tuple(args.frangi_sigmas)
+            steps.append(lambda x: frangi(x, sig)); labels.append(f"Frangi σ≤{max(sig)}")
+        elif s.startswith("bth"):
+            k = int(s[3:]); steps.append(lambda x, k=k: black_tophat(x, k)); labels.append(f"black top-hat {k}")
+        elif s.startswith("corr"):
+            k = int(s[4:]); steps.append(lambda x, k=k: background_correct(x, k)); labels.append(f"korekce {k}")
+        else:
+            raise ValueError(f"neznámý krok '{s}' (orig, clahe, nlm, bilat, frangi, bthK, corrK)")
+
+    def run(x):
+        for f in steps:
+            x = f(x)
+        return x
+    return " → ".join(labels), run
+
+
+def methods(args):
+    if args.methods:
+        return [pipeline(s, args) for s in args.methods]
+    m = [("original", lambda x: x), (f"CLAHE (clip {args.clip}, {args.tile}x{args.tile})",
+                                     lambda x: clahe(x, args.clip, args.tile))]
+    for k in args.se:
+        m.append((f"black top-hat (SE {k})", lambda x, k=k: black_tophat(x, k)))
+    m.append((f"korekce pozadí (SE {max(args.se)})", lambda x: background_correct(x, max(args.se))))
+    if args.combo:
+        # pořadí CLAHE -> top-hat; obrácené pořadí vycházelo hůř (CLAHE zesílí šum tmavého pozadí)
+        c = lambda x: clahe(x, args.clip, args.tile)  # noqa: E731
+        for k in args.combo_se or [min(args.se)]:
+            m.append((f"CLAHE → black top-hat (SE {k})", lambda x, k=k: black_tophat(c(x), k)))
+    return m
+
+
+# ---------------------------------------------------------------- metriky
+def metrics(img, msk, blocks=8):
+    img = img.astype(np.float32)
+    vessel = msk > 0
+    # pozadí bez okrajů cév (kolem cév bývá přechodová zóna)
+    bg = ~cv2.dilate(vessel.astype(np.uint8), disk(7)).astype(bool)
+    cnr = abs(img[bg].mean() - img[vessel].mean()) / (img[bg].std() + 1e-6)
+
+    h, w = img.shape
+    bh, bw = h // blocks, w // blocks
+    means = []
+    for i in range(blocks):
+        for j in range(blocks):
+            sl = (slice(i * bh, (i + 1) * bh), slice(j * bw, (j + 1) * bw))
+            b = bg[sl]
+            if b.sum() > 0.2 * b.size:
+                means.append(img[sl][b].mean())
+    rng = np.percentile(img, 99) - np.percentile(img, 1) + 1e-6
+    unevenness = float(np.std(means) / rng)
+    return cnr, unevenness
+
+
+# ---------------------------------------------------------------- zobrazení
+def stretch(x):
+    """Percentilové roztažení jen pro zobrazení (black top-hat má malé hodnoty)."""
+    lo, hi = np.percentile(x, (1, 99.5))
+    return np.clip((x.astype(np.float32) - lo) / (hi - lo + 1e-6) * 255, 0, 255).astype(np.uint8)
+
+
+def load(name):
+    return (cv2.imread(str(ROOT / "training_images" / name), 0),
+            cv2.imread(str(ROOT / "training_masks" / name), 0))
+
+
+def main(args):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    names = sorted(p.name for p in (ROOT / "training_images").glob("*.png"))
+    meths = methods(args)
+
+    # metriky přes všechny snímky
+    table = {t: [] for t, _ in meths}
+    uneven_orig = {}
+    for n in names:
+        img, msk = load(n)
+        for t, f in meths:
+            table[t].append(metrics(f(img), msk))
+        uneven_orig[n] = metrics(img, msk)[1]
+
+    print(f"\nMetriky přes {len(names)} trénovacích snímků (průměr ± std)")
+    print(f"{'metoda':44s} {'CNR ↑':>14s} {'nerovnoměrnost ↓':>20s}")
+    for t, _ in meths:
+        a = np.array(table[t])
+        print(f"{t:44s} {a[:, 0].mean():6.2f} ± {a[:, 0].std():4.2f}   {a[:, 1].mean():9.3f} ± {a[:, 1].std():.3f}")
+
+    # mřížka
+    show = args.names or sorted(uneven_orig, key=uneven_orig.get, reverse=True)[:3]
+    fig, ax = plt.subplots(len(show), len(meths), figsize=(3.6 * len(meths), 3.8 * len(show)), squeeze=False)
+    for r, n in enumerate(show):
+        img, msk = load(n)
+        for c, (t, f) in enumerate(meths):
+            out = f(img)
+            cnr, un = metrics(out, msk)
+            # top-hat a Frangi mají malý rozsah hodnot -> roztáhnout pro zobrazení
+            last = t.split(" → ")[-1]
+            disp = stretch(out) if ("top-hat" in last or last.startswith("Frangi")) else out
+            ax[r, c].imshow(disp, cmap="gray", vmin=0, vmax=255)
+            ax[r, c].set_title(f"{t}\nCNR {cnr:.2f} | nerovn. {un:.3f}", fontsize=9)
+            ax[r, c].axis("off")
+        ax[r, 0].text(-0.04, 0.5, n.replace(".png", ""), transform=ax[r, 0].transAxes,
+                      rotation=90, va="center", ha="right", fontsize=10)
+    plt.tight_layout()
+    out = Path(__file__).parent / args.out
+    plt.savefig(out, dpi=90)
+    print(f"\nuloženo {out} | snímky: {', '.join(show)}")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("--names", nargs="*", help="snímky k zobrazení (default: 3 nejnerovnoměrnější)")
+    p.add_argument("--clip", type=float, default=2.0, help="CLAHE clip limit")
+    p.add_argument("--tile", type=int, default=8, help="CLAHE mřížka dlaždic")
+    p.add_argument("--se", type=int, nargs="+", default=[31, 61], help="průměry kruhového SE pro black top-hat")
+    p.add_argument("--combo", action="store_true", help="přidat kombinaci CLAHE -> black top-hat")
+    p.add_argument("--combo-se", type=int, nargs="+", help="SE pro kombinaci (default: nejmenší z --se)")
+    p.add_argument("--methods", nargs="+",
+                   help="vlastní řetězce kroků, např. orig clahe+bth61 nlm+clahe+bth61 frangi "
+                        "(kroky: orig, clahe, nlm, bilat, frangi, bthK, corrK); přebije --se/--combo")
+    p.add_argument("--nlm-h", type=float, default=7, help="síla NLM odšumění")
+    p.add_argument("--frangi-sigmas", type=float, nargs="+", default=[1, 2, 3, 5, 8], help="měřítka Frangiho filtru")
+    p.add_argument("--out", default="preprocess_compare.png")
+    main(p.parse_args())
