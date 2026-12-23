@@ -7,33 +7,13 @@
 from argparse import ArgumentParser
 from pathlib import Path
 
-import albumentations as A
-import cv2
 import numpy as np
 import torch
-import torch.nn.functional as F
-from albumentations.pytorch import ToTensorV2
-from dataset import CLASS_VALUES, NUM_CLASSES, mask_to_classes
-from network import DResUnet
+from dataset import CLASS_VALUES, load_image, mask_to_classes
+from evaluation import average_metrics, evaluate, predict, vote_segments
 from PIL import Image
-
-IMAGE_SIZE = (256, 256)  # (width, height)
-IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
-MIN_COMPONENT_PX = 10  # smaller pieces are ignored when counting (GT masks contain 1-3 px annotation specks)
-
-
-def count_components(mask: np.ndarray, min_size: int = MIN_COMPONENT_PX) -> int:
-    """Number of connected vessel pieces (8-connectivity) with at least `min_size` pixels.
-    Vessels should be continuous, so a prediction with many more pieces than the GT has broken vessels."""
-    _, _, stats, _ = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
-    return int((stats[1:, cv2.CC_STAT_AREA] >= min_size).sum())  # row 0 is the background
-
-
-def class_dice(pred, target, cls) -> float:
-    """Dice of one class between two class-index maps (numpy arrays or torch tensors).
-    For vessels as a whole (comparable with the binary baseline): class_dice(pred > 0, target > 0, True)."""
-    p, t = pred == cls, target == cls
-    return float(2 * (p & t).sum() / max(int(p.sum() + t.sum()), 1))
+from results import CV_RESULTS, run_info, save_json, save_overview, update_table
+from training import TrainingConfig, get_device, load_config, make_network, val_transform
 
 
 # declaration for this function should not be changed
@@ -47,93 +27,56 @@ def inference(dataset_path: Path, model_path: Path) -> None:
         model_path: Path to the model file.
 
     Saves:
-        predictions to 'output_predictions' folder. The files can be saved in a flat
-            structure with the same name as the input file.
+        predictions (average of 8 views + voting, see evaluation.py) to 'output_predictions' folder. The files can be
+            saved in a flat structure with the same name as the input file.
+        metrics (only for a model from cv.py and images with masks) to eval_<model>_<dataset>.json next to the model
+            and pictures with an error map to images/<dataset>_<id>.jpg there.
     """
+    dataset_path, model_path = Path(dataset_path), Path(model_path)
     output_dir = Path("output_predictions")
     output_dir.mkdir(exist_ok=True)
-
-    # Check for available GPU
-    if torch.cuda.is_available():
-        device = torch.device("cuda")
-    elif torch.backends.mps.is_available():
-        device = torch.device("mps")
-    else:
-        device = torch.device("cpu")
+    device = get_device()
     print("Computing with {}!".format(device))
 
-    # loading the model (no pretrained weights needed, the trained ones are loaded below)
-    model = DResUnet(pretrained=False, out_channels=NUM_CLASSES).to(device)
-    state_dict = torch.load(model_path, map_location=device)
-    model.load_state_dict(state_dict)
-    model.eval()
+    # a model from cv.py has its config next to it, a model from training.py uses the current one
+    from_cv = (model_path.parent / CV_RESULTS).exists()
+    config = load_config(model_path.parent) if from_cv else TrainingConfig()
+    net = make_network(config, pretrained=False).to(device)
+    net.load_state_dict(torch.load(model_path, map_location=device))
+    transform = val_transform(config)
 
-    transforms = A.Compose([
-        A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
-        ToTensorV2(),
-    ])
-
-    # RAVIR: masks live in training_masks/ under the same name as the image, so skip that folder here
-    image_paths = sorted(
-        p for p in Path(dataset_path).rglob("*")
-        if p.suffix.lower() in IMAGE_EXTENSIONS and p.parent.name != "training_masks"
-    )
+    # RAVIR: masks live in training_masks/ under the same name as the image, the test split has none
+    image_paths = sorted(p for p in dataset_path.rglob("*.png") if p.parent.name != "training_masks")
     print(f"Predicting {len(image_paths)} images...")
-
-    # ground truth only exists for the train split (the test split has no masks)
-    gt_paths = {p.stem: p for p in Path(dataset_path).rglob("training_masks/*.png")}
-    metrics: list[tuple] = []
-
+    metrics = {}  # image id -> metrics
     for path in image_paths:
-        image = Image.open(path).convert("RGB")
-        width, height = image.size
-        resized = np.array(image.resize(IMAGE_SIZE, Image.Resampling.BILINEAR))  # as in SampleDataset
-        x = transforms(image=resized)["image"].unsqueeze(0).to(device)  # [1, 3, H, W]
+        width, height = Image.open(path).size
+        x = transform(image=load_image(path, config.image_size))["image"][None].to(device)  # [1, 3, H, W]
+        prob, prob_average = predict(net, x, (height, width))  # at the original resolution
+        final = vote_segments(prob_average)  # [H, W]: 0 background, 1 artery, 2 vein
+        # saved in the RAVIR format: 0 background, 128 artery, 255 vein
+        Image.fromarray(np.array(CLASS_VALUES, dtype=np.uint8)[final]).save(output_dir / f"{path.stem}.png")
 
-        logits = model(x)  # [1, NUM_CLASSES, H, W]
-        # back to the original resolution, then the most probable class of every pixel
-        logits = F.interpolate(logits, size=(height, width), mode="bilinear", align_corners=False)
-        classes = logits[0].argmax(dim=0).cpu().numpy()  # [H, W]: 0 background, 1 vein, 2 artery
+        mask_path = path.parent.parent / "training_masks" / path.name
+        if mask_path.exists():
+            gt = mask_to_classes(np.array(Image.open(mask_path).convert("L")))
+            metrics[path.stem] = evaluate(prob, final, gt)
+            if from_cv:
+                save_overview(model_path.parent / "images" / f"{dataset_path.resolve().name}_{path.stem}.jpg",
+                              path, gt, final, metrics[path.stem])
 
-        if path.stem in gt_paths:
-            gt_classes = mask_to_classes(np.array(Image.open(gt_paths[path.stem]).convert("L")))
-            dice_vein, dice_artery = class_dice(classes, gt_classes, 1), class_dice(classes, gt_classes, 2)
-            # binary metrics of vessels as a whole (vein + artery), comparable with the binary baseline
-            mask, gt = classes > 0, gt_classes > 0
-            tp = np.sum(mask & gt)
-            fn = np.sum(~mask & gt)
-            fp = np.sum(mask & ~gt)
-            tn = np.sum(~mask & ~gt)
-            accuracy    = (tp + tn) / (tp + tn + fp + fn)
-            sensitivity = tp / (tp + fn)
-            specificity = tn / (tn + fp)
-            jaccard     = tp / (tp + fp + fn)
-            dice        = 2 * tp / (2 * tp + fp + fn)
-            components, components_gt = count_components(mask), count_components(gt)
-
-            metrics.append((dice_artery, dice_vein, accuracy, sensitivity, specificity, jaccard, dice,
-                            components, components_gt, abs(components - components_gt)))
-
-        # saved in the RAVIR format: 0 background, 128 vein, 255 artery
-        Image.fromarray(np.array(CLASS_VALUES, dtype=np.uint8)[classes]).save(output_dir / f"{path.stem}.png")
-
-    if metrics:
-        (art_mean, vein_mean, acc_mean, sen_mean, spe_mean, jac_mean, dic_mean,
-         comp_mean, comp_gt_mean, comp_err) = np.mean(metrics, axis=0)
-        print(f"Metrics on {len(metrics)} images with ground truth (mean over images):")
-        print(f"  dice artery: {art_mean:.4f}")
-        print(f"  dice vein:   {vein_mean:.4f}")
-        print(f"  dice A/V:    {(art_mean + vein_mean) / 2:.4f}  (mean of the two, the RAVIR challenge metric)")
-        print("Vessels as a whole (vein + artery vs background):")
-        print(f"  accuracy:    {acc_mean:.4f}")
-        print(f"  sensitivity: {sen_mean:.4f}")
-        print(f"  specificity: {spe_mean:.4f}")
-        print(f"  jaccard:     {jac_mean:.4f}")
-        print(f"  dice:        {dic_mean:.4f}")
-        print(f"  components (>= {MIN_COMPONENT_PX} px): prediction {comp_mean:.1f}, GT {comp_gt_mean:.1f}, "
-              f"mean |difference| {comp_err:.1f}")
-    else:
-        print("No ground-truth masks (training_masks/*.png) found in the dataset folder, accuracy not computed.")
+    if not metrics:
+        print("No ground-truth masks (training_masks/*.png) found, metrics not computed.")
+        return
+    mean = average_metrics(metrics)
+    print(f"Mean over {len(metrics)} images with ground truth (final = the saved predictions):")
+    for name, value in mean.items():
+        print(f"  {name:14s} {value:.4f}")
+    if from_cv:
+        out = model_path.parent / f"eval_{model_path.stem}_{dataset_path.resolve().name}.json"
+        save_json(out, {"run": run_info(), "dataset": str(dataset_path), "mean": mean, "images": metrics})
+        update_table(out.parent.parent)
+        print(f"saved {out}")
 
 
 # #### code below should not be changed ############################################################################

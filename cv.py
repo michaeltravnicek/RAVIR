@@ -1,175 +1,148 @@
 # Description:
-# 5-fold cross-validation and final training. A small extension of training.py: the config, transforms,
-# network and fit() come from there, only the split into folds, metrics per fold and the final training are new.
+# 5-fold cross-validation and final training. The config, transforms, network and fit() come from training.py.
 # Diagram of the procedure: cv_schema.png
 #
-# Usage (one folder per experiment, set the experiment in TrainingConfig in training.py):
-#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/dice             # 5 folds, every fold a new network
-#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/dice --final     # all images, epochs = median best epoch
-#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/baseline --evaluate   # only recompute metrics of fold*.pt
-#   tensorboard --logdir cv_runs                                         # compare experiments, http://localhost:6006
-#   python inference.py "RAVIR Dataset/own_test" cv_runs/dice/final_model.pt    # once, at the very end
+# Usage (one folder per experiment, set the experiment in TrainingConfig in training.py or with --set):
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r34                     # 5 folds, every fold a new network
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r50 --set encoder=resnet50 epochs=300
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r34 --final             # all images, epochs = median best epoch
+#   python inference.py "RAVIR Dataset/own_test" cv_runs/r34/final_model.pt     # once, at the very end
+#   tensorboard --logdir cv_runs                                                # losses, http://localhost:6006
+# Results: cv_runs/<experiment>/cv_results.json and the table of all experiments cv_runs/experiments.csv, see results.py
 
+import dataclasses
 import json
+import time
 from argparse import ArgumentParser
 from pathlib import Path
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 from PIL import Image
 from sklearn.model_selection import KFold
-from torch.utils.data import DataLoader, Subset
+from torch.utils.data import Subset
 from torch.utils.tensorboard import SummaryWriter
 
 from dataset import SampleDataset, mask_to_classes
-from inference import class_dice, count_components
-from training import (TRANSFORMS_TRAIN, TRANSFORMS_VAL, TrainingConfig, build_model, fit, get_device,
-                      plot_learning_curves, train)
-
-OUT = Path("cv_runs/experiment")  # set by --out
-CLASS_COLORS = np.array([[0, 0, 0], [40, 110, 255], [255, 50, 50]], dtype=np.uint8)  # background, vein, artery
+from evaluation import average_metrics, evaluate, predict, vote_segments
+from results import CV_RESULTS, check_split, run_info, save_json, save_overview, update_table
+from training import (TO_INPUT, TrainingConfig, build_model, fit, get_device, load_config, make_loader,
+                      plot_learning_curves, set_seed, train, train_transform, val_transform)
 
 
-def folds(n_images: int):
-    """(fold number from 1, (train indices, val indices)), the same split in every experiment."""
-    return enumerate(KFold(n_splits=5, shuffle=True, random_state=42).split(np.arange(n_images)), start=1)
+def config_with(changes: list[str]) -> TrainingConfig:
+    """TrainingConfig from training.py with changes from the command line, e.g. ["encoder=resnet50", "epochs=300"]."""
+    types = {field.name: field.type for field in dataclasses.fields(TrainingConfig)}
+    values = {}
+    for change in changes:
+        name, _, value = change.partition("=")
+        if name not in types:
+            raise SystemExit(f"--set {change}: use name=value with one of {list(types)}")
+        values[name] = types[name](value)
+    config = TrainingConfig(**values)
+    if config.channels not in TO_INPUT:
+        raise SystemExit(f"channels={config.channels}: use one of {list(TO_INPUT)}")
+    return config
 
 
-@torch.no_grad()
-def evaluate_per_image(net, dataset, indices, dataset_path, device, writer) -> dict[str, dict]:
-    """Dice per class, Dice of vessels as a whole and number of vessel pieces at the full resolution
-    (as in inference.py). Writes two images of every validation image to TensorBoard:
-      classes/<id>: GT | prediction, red = artery, blue = vein
-      errors/<id>:  vessels as a whole, white = found, red = missed (FN), blue = extra (FP)"""
-    net.eval()
-    scores = {}
+def evaluate_fold(net, dataset: SampleDataset, indices, dataset_path: Path, device, out: Path, fold: int) -> dict:
+    """Metrics of every validation image at the full resolution, image id -> metrics. Also saves one picture per image
+    to out/images/fold<k>_<id>.jpg."""
+    images = {}
     for i in indices:
-        x, _ = dataset[i]
         image_id = dataset.image_ids[i]
-        gt = mask_to_classes(np.array(Image.open(Path(dataset_path) / "training_masks" / f"{image_id}.png")))
-        logits = F.interpolate(net(x[None].to(device)), size=gt.shape, mode="bilinear", align_corners=False)
-        pred = logits[0].argmax(dim=0).cpu().numpy()
-        dice_vein, dice_artery = class_dice(pred, gt, 1), class_dice(pred, gt, 2)
-        scores[image_id] = {
-            "dice": (dice_vein + dice_artery) / 2, "dice_vein": dice_vein, "dice_artery": dice_artery,
-            "dice_vessel": class_dice(pred > 0, gt > 0, True),
-            "components": count_components(pred > 0), "components_gt": count_components(gt > 0),
-        }
-        writer.add_image(f"classes/{image_id}", np.hstack([CLASS_COLORS[gt], CLASS_COLORS[pred]]), dataformats="HWC")
-        error_map = np.stack([gt > 0, (pred > 0) & (gt > 0), pred > 0], axis=-1).astype(np.uint8) * 255
-        writer.add_image(f"errors/{image_id}", error_map, dataformats="HWC")
-    return scores
+        gt = mask_to_classes(np.array(Image.open(dataset_path / "training_masks" / f"{image_id}.png")))
+        prob, prob_average = predict(net, dataset[i][0][None].to(device), gt.shape)
+        final = vote_segments(prob_average)
+        images[image_id] = evaluate(prob, final, gt)
+        save_overview(out / "images" / f"fold{fold}_{image_id}.jpg",
+                      dataset_path / "training_images" / f"{image_id}.png", gt, final, images[image_id])
+    return images
 
 
-def fold_result(fold: int, best_epoch: int, scores: dict[str, dict]) -> dict:
-    def mean(key: str) -> float:
-        return float(np.mean([s[key] for s in scores.values()]))
+def cross_validation(dataset_path: Path, out: Path, config: TrainingConfig, device: torch.device) -> None:
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"{out} already contains an experiment, choose a new --out (or delete the folder yourself)")
+    check_split(dataset_path)
+    out.mkdir(parents=True, exist_ok=True)
+    data = {"run": run_info(), "dataset": str(dataset_path), "config": vars(config), "folds": []}
 
-    result = {
-        "fold": fold, "best_epoch": best_epoch,
-        "dice_mean": mean("dice"), "dice_vein_mean": mean("dice_vein"), "dice_artery_mean": mean("dice_artery"),
-        "dice_vessel_mean": mean("dice_vessel"),
-        "components_error_mean": float(np.mean([abs(s["components"] - s["components_gt"]) for s in scores.values()])),
-        "images": scores,
-    }
-    print(f"fold {fold}: best epoch {best_epoch}, Dice A/V {result['dice_mean']:.4f} "
-          f"(artery {result['dice_artery_mean']:.4f}, vein {result['dice_vein_mean']:.4f}), "
-          f"vessels {result['dice_vessel_mean']:.4f}, |components - GT| {result['components_error_mean']:.1f}")
-    return result
+    train_full = SampleDataset(dataset_path, config.image_size, train_transform(config))
+    val_full = SampleDataset(dataset_path, config.image_size, val_transform(config))
+    split = KFold(n_splits=5, shuffle=True, random_state=42).split(range(len(train_full)))  # same in every experiment
 
-
-def summarize(results: list[dict], config: TrainingConfig, dataset_path: Path) -> None:
-    """Prints mean ± std over folds, saves cv_results.json and one row of the TensorBoard HPARAMS table."""
-    json.dump({"config": vars(config), "folds": results}, open(OUT / "cv_results.json", "w"), indent=2)
-    metrics = {}
-    print()
-    for key, name in [("dice_mean", "Dice A/V"), ("dice_artery_mean", "Dice artery"), ("dice_vein_mean", "Dice vein"),
-                      ("dice_vessel_mean", "Dice vessels"), ("components_error_mean", "|components - GT|")]:
-        values = [r[key] for r in results]
-        metrics[f"cv/{key.removesuffix('_mean')}"] = float(np.mean(values))
-        print(f"{name:18s} {np.mean(values):.4f} ± {np.std(values):.4f} (mean ± std over folds)")
-    epochs = int(np.median([r["best_epoch"] for r in results]))
-    print(f"median best epoch: {epochs} -> final training: python cv.py {dataset_path} --out {OUT} --final")
-
-    hparams = {"experiment": OUT.name, **{k: str(v) if isinstance(v, tuple) else v for k, v in vars(config).items()}}
-    with SummaryWriter(OUT / "summary") as writer:
-        writer.add_hparams(hparams, metrics, run_name=".")
-
-
-def cross_validation(dataset_path: Path, config: TrainingConfig, device: torch.device) -> None:
-    train_full = SampleDataset(dataset_path, size=config.image_size, transform=TRANSFORMS_TRAIN)
-    val_full = SampleDataset(dataset_path, size=config.image_size, transform=TRANSFORMS_VAL)
-
-    results = []
-    for fold, (train_idx, val_idx) in folds(len(train_full)):
+    for fold, (train_idx, val_idx) in enumerate(split, start=1):
         print(f"\n=== fold {fold}/5 | val: {[train_full.image_ids[i] for i in val_idx]}")
+        start = time.time()
+        set_seed()
         net, optimizer, loss = build_model(config, device)  # new network for every fold
-        train_dl = DataLoader(Subset(train_full, train_idx), batch_size=config.batch_size, shuffle=True,
-                              num_workers=config.num_workers)
-        val_dl = DataLoader(Subset(val_full, val_idx), batch_size=config.batch_size, shuffle=False,
-                            num_workers=config.num_workers)
+        train_dl = make_loader(Subset(train_full, train_idx), config, shuffle=True)
+        val_dl = make_loader(Subset(val_full, val_idx), config, shuffle=False)
+        model_path = out / f"fold{fold}.pt"
+        with SummaryWriter(out / f"fold{fold}") as writer:  # TensorBoard run "<experiment>/fold<k>"
+            train_losses, val_losses = fit(net, train_dl, val_dl, loss, optimizer, device, config, model_path, writer)
+        plot_learning_curves(train_losses, val_losses, out / f"fold{fold}_curves.png")
 
-        model_path = OUT / f"fold{fold}.pt"
-        with SummaryWriter(OUT / f"fold{fold}") as writer:  # TensorBoard run "<experiment>/fold<k>"
-            train_losses, val_losses = fit(net, config.batch_size, config.epochs, train_dl, val_dl, loss,
-                                           optimizer, device, model_path=model_path, patience=config.patience,
-                                           writer=writer)
-            plot_learning_curves(train_losses, val_losses, OUT / f"fold{fold}_curves.png")
+        net.load_state_dict(torch.load(model_path, map_location=device))  # best epoch, not the last one
+        images = evaluate_fold(net, val_full, val_idx, dataset_path, device, out, fold)
+        mean, best_epoch = average_metrics(images), int(np.argmin(val_losses)) + 1
+        print(f"fold {fold}: best epoch {best_epoch}, Dice A/V {mean['dice']:.4f}, final {mean['dice_final']:.4f}, "
+              f"swapped {mean['swapped']:.1%} -> {mean['swapped_final']:.1%}, vessels {mean['dice_vessel']:.4f}")
+        data["folds"].append({"fold": fold, "best_epoch": best_epoch, **{f"{k}_mean": v for k, v in mean.items()},
+                              "images": images, "minutes": round((time.time() - start) / 60, 1),
+                              "train_losses": train_losses, "val_losses": val_losses})
+        save_json(out / CV_RESULTS, data)  # after every fold, so an interrupted run keeps the finished ones
 
-            net.load_state_dict(torch.load(model_path, map_location=device))  # best epoch, not the last one
-            scores = evaluate_per_image(net, val_full, val_idx, dataset_path, device, writer)
-        results.append(fold_result(fold, int(np.argmin(val_losses)) + 1, scores))
-        json.dump({"config": vars(config), "folds": results}, open(OUT / "cv_results.json", "w"), indent=2)
-
-    summarize(results, config, dataset_path)
-
-
-def evaluate_saved(dataset_path: Path, config: TrainingConfig, device: torch.device) -> None:
-    """No training: recomputes the metrics of fold models trained earlier (e.g. before the metrics existed).
-    TrainingConfig must be the one the models were trained with."""
-    old = json.load(open(OUT / "cv_results.json"))
-    best_epochs = [r["best_epoch"] for r in (old["folds"] if isinstance(old, dict) else old)]
-    val_full = SampleDataset(dataset_path, size=config.image_size, transform=TRANSFORMS_VAL)
-
-    results = []
-    for fold, (_, val_idx) in folds(len(val_full)):
-        net = build_model(config, device)[0]
-        net.load_state_dict(torch.load(OUT / f"fold{fold}.pt", map_location=device))
-        with SummaryWriter(OUT / f"fold{fold}") as writer:
-            scores = evaluate_per_image(net, val_full, val_idx, dataset_path, device, writer)
-        results.append(fold_result(fold, best_epochs[fold - 1], scores))
-    summarize(results, config, dataset_path)
+    print("\nmean ± std over folds:")
+    data["summary"] = {"median_best_epoch": int(np.median([fold["best_epoch"] for fold in data["folds"]]))}
+    for name in mean:
+        values = [fold[f"{name}_mean"] for fold in data["folds"]]
+        data["summary"][name] = {"mean": float(np.mean(values)), "std": float(np.std(values))}
+        print(f"  {name:14s} {np.mean(values):.4f} ± {np.std(values):.4f}")
+    save_json(out / CV_RESULTS, data)
+    update_table(out.parent)
+    print(f'saved {out / CV_RESULTS}, final training: python cv.py "{dataset_path}" --out "{out}" --final')
 
 
-def final_training(dataset_path: Path, config: TrainingConfig, device: torch.device) -> None:
-    """All images, no validation, fixed number of epochs = median best epoch from the cross-validation."""
-    results = json.load(open(OUT / "cv_results.json"))
-    epochs = int(np.median([r["best_epoch"] for r in results["folds"]]))
+def final_training(dataset_path: Path, out: Path, device: torch.device) -> None:
+    """All images, no validation, the config of the cross-validation and the median of its best epochs."""
+    config = load_config(out)
+    data = json.loads((out / CV_RESULTS).read_text())
+    if "summary" not in data:
+        raise SystemExit(f"the cross-validation in {out} is not finished")
+    check_split(dataset_path)
+    epochs = data["summary"]["median_best_epoch"]
     print(f"final training on all images, {epochs} epochs")
 
-    dataset = SampleDataset(dataset_path, size=config.image_size, transform=TRANSFORMS_TRAIN)
-    dataloader = DataLoader(dataset, batch_size=config.batch_size, shuffle=True, num_workers=config.num_workers)
+    set_seed()
+    dataset = SampleDataset(dataset_path, config.image_size, train_transform(config))
+    loader = make_loader(dataset, config, shuffle=True)
     net, optimizer, loss = build_model(config, device)
     for epoch in range(epochs):
-        print(f"Epoch {epoch}, train loss: {train(net, dataloader, loss, device, optimizer):.5f}")
-    torch.save(net.state_dict(), OUT / "final_model.pt")
-    print(f"saved {OUT / 'final_model.pt'}")
+        train_loss = train(net, loader, loss, optimizer, device, config.accumulation_steps)
+        print(f"Epoch {epoch}, train loss: {train_loss:.5f}")
+    torch.save(net.state_dict(), out / "final_model.pt")
+    save_json(out / CV_RESULTS, data | {"final": run_info() | {"epochs": epochs, "images": dataset.image_ids}})
+    print(f"saved {out / 'final_model.pt'}")
 
 
 if __name__ == "__main__":
     parser = ArgumentParser(description="5-fold cross-validation and final training.")
     parser.add_argument("dataset_path", type=Path, help="RAVIR folder with training_images/ and training_masks/")
-    parser.add_argument("--out", type=Path, required=True,
-                        help="output folder of this experiment, e.g. cv_runs/av_dice (a new name for every experiment)")
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--final", action="store_true", help="final training on all images")
-    mode.add_argument("--evaluate", action="store_true", help="only recompute metrics of the saved fold models")
+    parser.add_argument("--out", type=Path, required=True, help="folder of this experiment, e.g. cv_runs/r34")
+    parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
+                        help="change TrainingConfig for this experiment only, e.g. encoder=resnet50 epochs=300")
+    parser.add_argument("--final", action="store_true",
+                        help="after the cross-validation: train on all images with the config it was run with")
     args = parser.parse_args()
+    if args.final and args.set:
+        parser.error("--final uses the config of the cross-validation, --set would have no effect")
 
-    OUT = args.out
-    OUT.mkdir(parents=True, exist_ok=True)
     device = get_device()
     print(f"Computing with {device}!")
-    run = final_training if args.final else evaluate_saved if args.evaluate else cross_validation
-    run(args.dataset_path, TrainingConfig(), device)
+    if args.final:
+        final_training(args.dataset_path, args.out, device)
+    else:
+        config = config_with(args.set)
+        print(f"Config: {vars(config)}")
+        cross_validation(args.dataset_path, args.out, config, device)

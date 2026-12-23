@@ -5,59 +5,91 @@
 # Usage: python training.py <dataset_path>
 
 import dataclasses
+import json
+import random
 from argparse import ArgumentParser
 from pathlib import Path
 
 import albumentations as A
 import cv2
 import matplotlib.pyplot as plt
+import numpy as np
 import torch
 import torchvision
 from albumentations.pytorch import ToTensorV2
-from dataset import NUM_CLASSES, SampleDataset
-from inference import class_dice
+from dataset import NUM_CLASSES, SampleDataset, vessel_channels
+from evaluation import mean_dice
 from losses import SegmentationLoss
 from network import DResUnet
+from results import CV_RESULTS
 from torch import Tensor, nn
 from torch.optim import Optimizer
 from sklearn.model_selection import train_test_split
-from torch.utils.data import DataLoader, Subset
+from torch.utils.data import DataLoader, Subset, get_worker_info
 from torch.utils.tensorboard import SummaryWriter
 from torchview import draw_graph
 from tqdm import tqdm
 
+SEED = 42  # decoder initialisation, order of images, augmentation
+
+
 @dataclasses.dataclass
 class TrainingConfig:
-    batch_size: int = 4
-    epochs: int = 300
-    num_workers: int = 1
+    encoder: str = "resnet34"  # any torchvision ResNet: resnet18, resnet34, resnet50, ...
+    image_size: int = 512  # images are resized to image_size x image_size, RAVIR has 768
+    channels: str = "gray"  # network input: "gray" (3x the same) or "clahe_tophat" (original, CLAHE, black top-hat)
+    batch_size: int = 2  # 8 GB of GPU memory: 2 for 512, 1 for 768
+    accumulation_steps: int = 1  # the weights are updated after this many batches (batch 1 + 4 steps = like batch 4)
+    epochs: int = 800
+    patience: int = 40  # early stopping: epochs without improvement of val loss
     learning_rate: float = 1e-4
     weight_decay: float = 1e-5
-    patience: int = 3  # early stopping: epochs without improvement of val loss
-    image_size: tuple[int, int] = (256, 256)  # (width, height)
-    # loss = cross-entropy + dice_weight * Dice loss + cldice_weight * clDice loss (both 0 = plain cross-entropy)
-    dice_weight: float = 0.0
-    cldice_weight: float = 0.0
-    skeleton_iterations: int = 10  # >= radius of the thickest vessel in px at image_size
-    # network, see DResUnet in network.py (these defaults = the original architecture)
-    encoder: str = "resnet50"  # any torchvision ResNet: resnet18, resnet34, resnet50, ...
-    upsample: str = "transpose"  # "transpose" or "bilinear"
+    # loss = cross-entropy + dice_weight * Dice loss + cldice_weight * clDice loss, see losses.py
+    dice_weight: float = 1.0
+    cldice_weight: float = 0.2
 
 
-# ImageNet statistics, because the ResNet encoder was pretrained on ImageNet
-NORMALIZE = [
-    A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
-    ToTensorV2(),
-]
-TRANSFORMS_TRAIN = A.Compose([
+# against overfitting: smooth deformation of the vessels (like algo/ffd_augment.py, but new in every epoch), small
+# rotation and changes of scale, changes of brightness, uneven illumination, blur, noise
+AUGMENT = [
     A.HorizontalFlip(p=0.5),
     A.VerticalFlip(p=0.5),
-    A.Affine(rotate=(-30, 30), scale=(0.95, 1.05), border_mode=cv2.BORDER_REFLECT, p=0.7),
-    A.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.02, p=0.5),
-    A.GaussNoise(std_range=(0.01, 0.05), p=0.1),
-    *NORMALIZE,
-])
-TRANSFORMS_VAL = A.Compose(NORMALIZE)  # validation: no augmentation
+    A.Affine(rotate=(-30, 30), scale=(0.95, 1.05), shear=(-8, 8), border_mode=cv2.BORDER_REFLECT, p=0.9),
+    # shift of every pixel has std = alpha / (2 * sigma * sqrt(pi)), here 6 px, and changes smoothly over ~sigma px
+    A.ElasticTransform(alpha=850, sigma=40, border_mode=cv2.BORDER_REFLECT, p=0.7),
+    A.RandomBrightnessContrast(brightness_limit=0.15, contrast_limit=0.25, p=0.7),
+    A.RandomGamma(gamma_limit=(80, 125), p=0.5),
+    A.Illumination(intensity_range=(0.02, 0.12), p=0.4),
+    A.GaussianBlur(sigma_limit=(0.3, 0.5), p=0.2),
+    A.GaussNoise(std_range=(0.01, 0.06), p=0.3),
+]
+# last steps for training, validation and inference, see TrainingConfig.channels
+TO_INPUT = {
+    # ImageNet statistics as the encoder was pretrained with
+    "gray": [A.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)), ToTensorV2()],
+    # statistics of the RAVIR training images, the top-hat has very small values
+    "clahe_tophat": [A.Lambda(image=vessel_channels, p=1),
+                     A.Normalize(mean=(0.42, 0.46, 0.08), std=(0.15, 0.17, 0.075)), ToTensorV2()],
+}
+
+
+def train_transform(config: TrainingConfig) -> A.Compose:
+    """Augmentation first, so CLAHE and top-hat are computed from the augmented image."""
+    return A.Compose([*AUGMENT, *TO_INPUT[config.channels]])
+
+
+def val_transform(config: TrainingConfig) -> A.Compose:
+    return A.Compose(TO_INPUT[config.channels])
+
+
+def load_config(folder: Path) -> TrainingConfig:
+    """Config of the experiment in `folder`, saved there by cv.py (not the current one in this file)."""
+    config = json.loads((folder / CV_RESULTS).read_text())["config"]
+    unknown = set(config) - {field.name for field in dataclasses.fields(TrainingConfig)}
+    if unknown:
+        raise SystemExit(f"{folder} was trained with the code before its simplification (settings {sorted(unknown)}), "
+                         "use the version from commit 6e44b48 for it")
+    return TrainingConfig(**config)
 
 
 def get_device() -> torch.device:
@@ -68,13 +100,36 @@ def get_device() -> torch.device:
     return torch.device("cpu")
 
 
+def set_seed() -> None:
+    random.seed(SEED)
+    np.random.seed(SEED)
+    torch.manual_seed(SEED)
+
+
+def seed_worker(_worker_id: int) -> None:
+    """Workers are started again every epoch as copies of the main process, including the random state of
+    albumentations, so without this every epoch would repeat the same augmentations. torch.initial_seed() is
+    different in every epoch and follows from set_seed()."""
+    dataset = get_worker_info().dataset
+    dataset = dataset.dataset if isinstance(dataset, Subset) else dataset
+    dataset.transform.set_random_seed(torch.initial_seed() % 2**32)
+
+
+def make_loader(dataset: SampleDataset | Subset, config: TrainingConfig, shuffle: bool) -> DataLoader:
+    return DataLoader(dataset, batch_size=config.batch_size, shuffle=shuffle, num_workers=1, worker_init_fn=seed_worker)
+
+
+def make_network(config: TrainingConfig, pretrained: bool = True) -> nn.Module:
+    """The network of this config; pretrained=False when trained weights are loaded into it afterwards."""
+    return DResUnet(getattr(torchvision.models, config.encoder), pretrained=pretrained, out_channels=NUM_CLASSES)
+
+
 def build_model(config: TrainingConfig, device: torch.device) -> tuple[nn.Module, Optimizer, nn.Module]:
     """New network (pretrained encoder, random decoder) with its optimizer and loss."""
-    net = DResUnet(getattr(torchvision.models, config.encoder), out_channels=NUM_CLASSES,
-                   upsample=config.upsample).to(device)
+    net = make_network(config).to(device)
     optimizer = torch.optim.AdamW(net.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
-    loss = SegmentationLoss(config.dice_weight, config.cldice_weight, config.skeleton_iterations)
-    return net, optimizer, loss
+    return net, optimizer, SegmentationLoss(config.dice_weight, config.cldice_weight)
+
 
 class BestModel_Callback:
     def __init__(self, model_path='best_model.pt'):
@@ -138,69 +193,54 @@ def plot_learning_curves(
     plt.savefig(path)
     plt.close()
 
-def loss_batch(model, loss_func, xb, yb, device, opt=None):
-    xb, yb = xb.to(device), yb.to(device)
-    out = model(xb)
-    loss = loss_func(out, yb)
-    if opt is not None:
-        opt.zero_grad()
-        loss.backward()
-        opt.step()
-    # the most probable class of every pixel; Dice = mean of vein and artery Dice (the RAVIR challenge metric)
-    pred = out.argmax(dim=1)
-    accuracy = (pred == yb).float().mean().item()
-    dice = sum(class_dice(pred, yb, c) for c in range(1, NUM_CLASSES)) / (NUM_CLASSES - 1)
-    return loss.item(), len(xb), accuracy, dice
-
-
-def train(model, train_dl, loss_func, device, opt):
+def train(net, loader, loss_func, optimizer, device, accumulation_steps) -> float:
     """One epoch of training; returns the mean loss over all images."""
-    model.train()
-    total_loss, total_size = 0.0, 0
-    for xb, yb in tqdm(train_dl, leave=False):
-        b_loss, b_size, _, _ = loss_batch(model, loss_func, xb, yb, device, opt)
-        total_loss += b_loss * b_size
-        total_size += b_size
-    return total_loss / total_size
+    net.train()
+    total_loss = 0.0
+    for i, (images, masks) in enumerate(tqdm(loader, leave=False), start=1):
+        loss = loss_func(net(images.to(device)), masks.to(device))
+        (loss / accumulation_steps).backward()  # adds to the gradients of the previous batches
+        if i % accumulation_steps == 0 or i == len(loader):  # the last group of the epoch may be shorter
+            optimizer.step()
+            optimizer.zero_grad()
+        total_loss += loss.item() * len(images)
+    return total_loss / len(loader.dataset)
 
 
-def validate(model, valid_dl, loss_func, device):
-    """Mean loss, pixel accuracy and Dice over the validation set, without updating the weights."""
-    model.eval()
-    total_loss, total_acc, total_dice, total_size = 0.0, 0.0, 0.0, 0
-    with torch.no_grad():
-        for xb, yb in valid_dl:
-            b_loss, b_size, b_acc, b_dice = loss_batch(model, loss_func, xb, yb, device)
-            total_loss += b_loss * b_size
-            total_acc += b_acc * b_size
-            total_dice += b_dice * b_size
-            total_size += b_size
-    return total_loss / total_size, total_acc / total_size, total_dice / total_size
+@torch.no_grad()
+def validate(net, loader, loss_func, device) -> tuple[float, float]:
+    """Mean loss and mean artery / vein Dice over the validation set, without updating the weights."""
+    net.eval()
+    total_loss, total_dice = 0.0, 0.0
+    for images, masks in loader:
+        images, masks = images.to(device), masks.to(device)
+        out = net(images)
+        total_loss += loss_func(out, masks).item() * len(images)
+        total_dice += mean_dice(out.argmax(dim=1), masks) * len(images)
+    return total_loss / len(loader.dataset), total_dice / len(loader.dataset)
 
 
 # sample function for training
 def fit(
     net: nn.Module,
-    batch_size: int,
-    epochs: int,
     train_dataloader: DataLoader,
     val_dataloader: DataLoader,
     loss: nn.Module,
     optimizer: Optimizer,
     device: torch.device,
+    config: TrainingConfig,
     model_path: str | Path = "best_model.pt",
-    patience: int = 3,
     writer: SummaryWriter | None = None,  # TensorBoard: losses and val Dice per epoch
 ) -> tuple[list[float], list[float]]:
     train_losses: list[float] = []
     val_losses: list[float] = []
 
     best_model = BestModel_Callback(model_path=model_path)
-    early_stopping = EarlyStopping_Callback(patience=patience)
+    early_stopping = EarlyStopping_Callback(patience=config.patience)
 
-    for epoch in range(epochs):
-        train_loss = train(net, train_dataloader, loss, device, optimizer)
-        val_loss, val_acc, val_dice = validate(net, val_dataloader, loss, device)
+    for epoch in range(config.epochs):
+        train_loss = train(net, train_dataloader, loss, optimizer, device, config.accumulation_steps)
+        val_loss, val_dice = validate(net, val_dataloader, loss, device)
 
         # graph variables
         train_losses.append(train_loss)
@@ -211,11 +251,7 @@ def fit(
             writer.add_scalar("dice/val", val_dice, epoch)
 
         # print training info
-        print(
-            "Epoch {}, train loss: {:.5f}, val loss: {:.5f}, val acc: {:.4f}, val dice: {:.4f}".format(
-                epoch, train_loss, val_loss, val_acc, val_dice
-            )
-        )
+        print(f"Epoch {epoch}, train loss: {train_loss:.5f}, val loss: {val_loss:.5f}, val dice: {val_dice:.4f}")
 
         best_model(net, val_loss)
         if early_stopping(val_loss):
@@ -242,31 +278,21 @@ def training(dataset_path: Path) -> None:
     print("Computing with {}!".format(device))
 
     config = TrainingConfig()
+    set_seed()
 
     # two dataset objects over the same files (one augmenting, one not), split with the same indices
-    train_full = SampleDataset(dataset_path, size=config.image_size, transform=TRANSFORMS_TRAIN)
-    val_full = SampleDataset(dataset_path, size=config.image_size, transform=TRANSFORMS_VAL)
-    train_idx, val_idx = train_test_split(
-        list(range(len(train_full))), test_size=0.2, stratify=None, random_state=42
-    )
-    train_dataset, val_dataset = Subset(train_full, train_idx), Subset(val_full, val_idx)
-    train_dataloader = DataLoader(
-        train_dataset, batch_size=config.batch_size, shuffle=True, num_workers=config.num_workers
-    )
-    val_dataloader = DataLoader(
-        val_dataset, batch_size=config.batch_size, shuffle=False, num_workers=config.num_workers
-    )
+    train_full = SampleDataset(dataset_path, config.image_size, train_transform(config))
+    val_full = SampleDataset(dataset_path, config.image_size, val_transform(config))
+    train_idx, val_idx = train_test_split(list(range(len(train_full))), test_size=0.2, random_state=42)
+    train_dataloader = make_loader(Subset(train_full, train_idx), config, shuffle=True)
+    val_dataloader = make_loader(Subset(val_full, val_idx), config, shuffle=False)
 
-    # network, optimizer (AdamW) and loss (cross-entropy + optional Dice / clDice), see build_model()
+    # network, optimizer (AdamW) and loss (cross-entropy + Dice + clDice), see build_model()
     net, optimizer, loss = build_model(config, device)
-    input_sample = torch.zeros((1, 3, config.image_size[1], config.image_size[0]), device=device)
-    draw_network_architecture(net, input_sample)
+    draw_network_architecture(net, torch.zeros((1, 3, config.image_size, config.image_size), device=device))
 
     # train the network
-    train_losses, val_losses = fit(
-        net, config.batch_size, config.epochs, train_dataloader, val_dataloader, loss, optimizer, device,
-        patience=config.patience,
-    )
+    train_losses, val_losses = fit(net, train_dataloader, val_dataloader, loss, optimizer, device, config)
 
     # save the trained model and plot the losses, feel free to create your own functions
     torch.save(net.state_dict(), "model.pt")
