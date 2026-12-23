@@ -1,0 +1,24 @@
+# Versions used for the experiments in report.ipynb, Python 3.10
+#   python3 -m venv .venv      (on Ubuntu it needs: apt install python3-venv)
+#   .venv/bin/pip install -r requirements.txt
+
+# network and training
+torch==2.11.0
+torchvision==0.26.0
+albumentations==2.0.8
+numpy==2.2.6
+opencv-python-headless==5.0.0.93
+pillow==12.3.0
+scikit-image==0.25.2
+scikit-learn==1.7.2
+scipy==1.15.3
+tensorboard==2.22.0
+tqdm==4.66.1
+torchview==0.2.7  # picture of the network in training.py, also needs the system package graphviz (apt install graphviz)
+
+# report.ipynb and report_figures.py
+ipykernel==7.2.0
+ipython==8.39.0
+matplotlib==3.10.8
+nbconvert==7.17.0
+pandas==2.3.3

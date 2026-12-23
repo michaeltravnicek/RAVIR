@@ -1,4 +1,9 @@
-experiment,date,git_commit,dice,dice_final,swapped,swapped_final,dice_artery,dice_vein,dice_vessel,median_best_epoch,own_test_dice_final,batch_size,epochs,num_workers,learning_rate,weight_decay,patience,image_size,dice_weight,cldice_weight,skeleton_iterations,encoder,upsample,seed,segment_weight,augmentation,accumulation_steps,channels
-baseline,2026-12-22T14:47:44,39ec4fe,0.6956,,0.1462,,0.6774,0.7138,0.8178,196,,2,300,1,0.0001,1e-05,15,"[512, 512]",1,0,15,resnet50,transpose,42,,,,
-r34_strong,2026-12-22T15:53:09,39ec4fe,0.7197,0.7426,0.1217,0.1002,0.7035,0.7359,0.8222,223,,2,300,1,0.0001,1e-05,15,"[512, 512]",1,0.2,15,resnet34,transpose,42,0.0,strong,,
-r34cht768,2026-12-23T02:43:20,39ec4fe,0.6966,0.72,0.1443,0.1248,0.6738,0.7194,0.8192,212,,1,400,1,0.0001,1e-05,15,"[768, 768]",1,0.2,20,resnet34,transpose,42,0.0,strong,4,clahe_tophat
+experiment,date,git_commit,dice,dice_final,swapped,swapped_final,dice_artery,dice_vein,dice_vessel,median_best_epoch,own_test_dice_final,encoder,image_size,crop_size,channels,augment,channel_dropout,batch_size,accumulation_steps,epochs,patience,learning_rate,weight_decay,dice_weight,cldice_weight,num_workers,skeleton_iterations,upsample,seed,segment_weight,augmentation
+1_baseline,2026-12-23T20:30:11,8448161,0.5755,0.6324,0.2603,0.1886,0.5234,0.6276,0.7948,171,,resnet34,512,0,gray,False,0.0,2,1,800,40,0.0001,1e-05,0.0,0.0,,,,,,
+2_augment,2026-12-23T20:53:12,8448161,0.7093,0.7282,0.1295,0.1097,0.6908,0.7278,0.8173,264,,resnet34,512,0,gray,True,0.0,2,1,800,40,0.0001,1e-05,0.0,0.0,,,,,,
+3_augment_loss,2026-12-23T21:27:14,8448161,0.7262,0.7396,0.114,0.1031,0.7107,0.7417,0.8225,299,0.7728,resnet34,512,0,gray,True,0.0,2,1,800,40,0.0001,1e-05,1.0,0.2,,,,,,
+4_channels,2026-12-23T19:36:54,4d2ba67,0.7166,0.7388,0.1241,0.102,0.6958,0.7373,0.8218,235,,resnet34,512,0,clahe_tophat,True,0.3,2,1,800,40,0.0001,1e-05,1.0,0.2,,,,,,
+baseline,2026-12-22T14:47:44,39ec4fe,0.6956,,0.1462,,0.6774,0.7138,0.8178,196,,resnet50,"[512, 512]",,,,,2,,300,15,0.0001,1e-05,1,0,1,15,transpose,42,,
+r34_ffd_cht_drop,2026-12-23T17:57:59,4d2ba67,0.731,0.7394,0.1078,0.0992,0.713,0.7491,0.8224,240,,resnet34,512,,clahe_tophat,,0.3,2,1,800,40,0.0001,1e-05,1.0,0.2,,,,,,
+r34_strong,2026-12-22T15:53:09,39ec4fe,0.7197,0.7426,0.1217,0.1002,0.7035,0.7359,0.8222,223,,resnet34,"[512, 512]",,,,,2,,300,15,0.0001,1e-05,1,0.2,1,15,transpose,42,0.0,strong
+r34cht768,2026-12-23T02:43:20,39ec4fe,0.6966,0.72,0.1443,0.1248,0.6738,0.7194,0.8192,212,,resnet34,"[768, 768]",,clahe_tophat,,,1,4,400,15,0.0001,1e-05,1,0.2,1,20,transpose,42,0.0,strong

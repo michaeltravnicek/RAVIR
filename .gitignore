@@ -238,3 +238,4 @@ runs/
 output_predictions/
 # Graphviz DOT file written next to model_architecture.png
 model_architecture
+keras_version

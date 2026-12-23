@@ -1,8 +1,10 @@
-"""Free-form deformation (B-spline) augmentation pro RAVIR.
+"""Free-form deformation (B-spline) augmentation for RAVIR.
 
-Použití:
-  python ffd_augment.py preview            # náhled několika deformací -> ffd_preview.png
-  python ffd_augment.py generate -n 5      # vygeneruje 5 variant na každý trénovací snímek
+`ffd_field` is also used by ../training.py, which makes a new random deformation in every epoch.
+
+Usage:
+  python algo/ffd_augment.py preview            # preview of several deformations -> ffd_preview.png
+  python algo/ffd_augment.py generate -n 5      # makes 5 variants of every training image
 """
 import argparse
 from pathlib import Path
@@ -10,22 +12,22 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ROOT = Path(__file__).parent / "RAVIR Dataset" / "train"
+ROOT = Path(__file__).parent.parent / "RAVIR Dataset" / "train"
 
 
 def ffd_field(shape, grid=(6, 6), max_disp=20.0, rng=None):
-    """Hustý posunový field (dy, dx) z mřížky kontrolních bodů, kubicky (B-spline) vyhlazený.
+    """Dense displacement field (dy, dx) from a grid of control points, smoothed by cubic interpolation.
 
-    grid     – počet kontrolních bodů (méně = hladší, globálnější deformace)
-    max_disp – směrodatná odchylka posunu kontrolních bodů v pixelech
+    grid     – number of control points (fewer = smoother, more global deformation)
+    max_disp – standard deviation of the shift of the control points in pixels
     """
     rng = rng or np.random.default_rng()
     h, w = shape
-    # +3 kvůli okrajům B-splinu, aby deformace zasahovala i na kraj obrazu
+    # +3 points around the image, so that the deformation reaches its border
     gy, gx = grid[0] + 3, grid[1] + 3
     ctrl = rng.normal(0, max_disp, size=(2, gy, gx))
     ctrl = np.clip(ctrl, -2.5 * max_disp, 2.5 * max_disp)
-    # kubické vyhlazení mřížky na plné rozlišení, střední (grid) část pokrývá celý obraz
+    # cubic interpolation of the grid to the full resolution, its middle part covers the whole image
     big = [cv2.resize(c.astype(np.float32), (w * gx // (gx - 3), h * gy // (gy - 3)), interpolation=cv2.INTER_CUBIC) for c in ctrl]
     oy, ox = h * 1 // (gy - 3), w * 1 // (gx - 3)
     fy = big[0][oy:oy + h, ox:ox + w]
@@ -53,8 +55,8 @@ def load(name):
 
 def overlay(img, msk):
     rgb = cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
-    rgb[msk == 255] = (0.5 * rgb[msk == 255] + 0.5 * np.array([255, 0, 0])).astype(np.uint8)  # 255 červená
-    rgb[msk == 128] = (0.5 * rgb[msk == 128] + 0.5 * np.array([0, 100, 255])).astype(np.uint8)  # 128 modrá
+    rgb[msk == 255] = (0.5 * rgb[msk == 255] + 0.5 * np.array([0, 100, 255])).astype(np.uint8)  # vein blue
+    rgb[msk == 128] = (0.5 * rgb[msk == 128] + 0.5 * np.array([255, 0, 0])).astype(np.uint8)  # artery red
     return rgb
 
 
@@ -67,7 +69,7 @@ def preview(args):
     name = args.name or names[0]
     img, msk = load(name)
     rng = np.random.default_rng(args.seed)
-    settings = [("original", None), ("jemná (8px)", 8), ("střední (20px)", 20), ("silná (35px)", 35)]
+    settings = [("original", None), ("weak (8 px)", 8), ("medium (20 px)", 20), ("strong (35 px)", 35)]
     fig, ax = plt.subplots(2, len(settings), figsize=(4 * len(settings), 8))
     for i, (title, d) in enumerate(settings):
         if d is None:
@@ -81,7 +83,7 @@ def preview(args):
     plt.tight_layout()
     out = Path(__file__).parent / "ffd_preview.png"
     plt.savefig(out, dpi=80)
-    print("uloženo", out, "| snímek:", name)
+    print("saved", out, "| image:", name)
 
 
 def generate(args):
@@ -92,12 +94,12 @@ def generate(args):
     for name in names:
         img, msk = load(name)
         for k in range(args.n):
-            d = rng.uniform(*args.disp)  # pro každou variantu jiná síla
+            d = rng.uniform(*args.disp)  # different strength of every variant
             im, mk = ffd(img, msk, grid=(args.grid, args.grid), max_disp=d, rng=rng)
             stem = Path(name).stem
             cv2.imwrite(str(out_i / f"{stem}_ffd{k}.png"), im)
             cv2.imwrite(str(out_m / f"{stem}_ffd{k}.png"), mk)
-    print(f"vygenerováno {len(names) * args.n} párů do {args.out}")
+    print(f"{len(names) * args.n} pairs saved to {args.out}")
 
 
 if __name__ == "__main__":
