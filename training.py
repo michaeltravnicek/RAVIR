@@ -17,6 +17,7 @@ import numpy as np
 import torch
 import torchvision
 from albumentations.pytorch import ToTensorV2
+from algo.ffd_augment import ffd_field
 from dataset import NUM_CLASSES, SampleDataset, vessel_channels
 from evaluation import mean_dice
 from losses import SegmentationLoss
@@ -35,11 +36,16 @@ SEED = 42  # decoder initialisation, order of images, augmentation
 
 @dataclasses.dataclass
 class TrainingConfig:
-    encoder: str = "resnet34"  # any torchvision ResNet: resnet18, resnet34, resnet50, ...
+    encoder: str = "resnet34"  # any torchvision ResNet
     image_size: int = 512  # images are resized to image_size x image_size, RAVIR has 768
+    crop_size: int = 0  # training on random crops crop_size x crop_size of these images, 0 = on whole images
     channels: str = "gray"  # network input: "gray" (3x the same) or "clahe_tophat" (original, CLAHE, black top-hat)
-    batch_size: int = 2  # 8 GB of GPU memory: 2 for 512, 1 for 768
-    accumulation_steps: int = 1  # the weights are updated after this many batches (batch 1 + 4 steps = like batch 4)
+    augment: bool = True  # False = training on the original images only, for the baseline
+    channel_dropout: float = 0.0  # only for clahe_tophat: share of training images with one random channel switched off
+
+    batch_size: int = 2  # limited by GPU memory, the gradients are accumulated over accumulation_steps batches
+    accumulation_steps: int = 1  # the weights are updated after this many batches
+    
     epochs: int = 800
     patience: int = 40  # early stopping: epochs without improvement of val loss
     learning_rate: float = 1e-4
@@ -49,20 +55,43 @@ class TrainingConfig:
     cldice_weight: float = 0.2
 
 
-# against overfitting: smooth deformation of the vessels (like algo/ffd_augment.py, but new in every epoch), small
-# rotation and changes of scale, changes of brightness, uneven illumination, blur, noise
+class FFD(A.DualTransform):
+    """Free-form deformation from algo/ffd_augment.py, but a new random one in every epoch: 6 x 6 control points are
+    shifted randomly and the image between them is stretched smoothly. `max_disp` = range of the standard deviation of
+    the shift in pixels of the original 768 x 768 image, 8-12 as in train_ffd/."""
+
+    def __init__(self, max_disp: tuple[float, float] = (8, 12), p: float = 0.5):
+        super().__init__(p=p)
+        self.max_disp = max_disp
+
+    def get_params_dependent_on_data(self, params, data):
+        h, w = params["shape"][:2]
+        max_disp = self.py_random.uniform(*self.max_disp) * h / 768
+        dy, dx = ffd_field((h, w), max_disp=max_disp, rng=self.random_generator)
+        y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+        return {"map_x": x + dx, "map_y": y + dy}
+
+    def apply(self, img, map_x, map_y, **params):
+        return cv2.remap(img, map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+    def apply_to_mask(self, mask, map_x, map_y, **params):
+        return cv2.remap(mask, map_x, map_y, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT)
+
+
+# against overfitting, new random values for every image in every epoch: small rotation and changes of scale, smooth
+# deformation of the vessels, changes of brightness and contrast, uneven illumination, noise
 AUGMENT = [
     A.HorizontalFlip(p=0.5),
     A.VerticalFlip(p=0.5),
-    A.Affine(rotate=(-30, 30), scale=(0.95, 1.05), shear=(-8, 8), border_mode=cv2.BORDER_REFLECT, p=0.9),
-    # shift of every pixel has std = alpha / (2 * sigma * sqrt(pi)), here 6 px, and changes smoothly over ~sigma px
+    A.Affine(rotate=(-15, 15), scale=(0.95, 1.05), shear=(-8, 8), border_mode=cv2.BORDER_REFLECT, p=0.9),
+    # weak: measured shift of the pixels has std 1.4 px (FFD 5.6 px), it grows with alpha and changes over ~sigma px
     A.ElasticTransform(alpha=850, sigma=40, border_mode=cv2.BORDER_REFLECT, p=0.7),
+    FFD(max_disp=(8, 12), p=0.5),
     A.RandomBrightnessContrast(brightness_limit=0.15, contrast_limit=0.25, p=0.7),
-    A.RandomGamma(gamma_limit=(80, 125), p=0.5),
     A.Illumination(intensity_range=(0.02, 0.12), p=0.4),
-    A.GaussianBlur(sigma_limit=(0.3, 0.5), p=0.2),
     A.GaussNoise(std_range=(0.01, 0.06), p=0.3),
 ]
+
 # last steps for training, validation and inference, see TrainingConfig.channels
 TO_INPUT = {
     # ImageNet statistics as the encoder was pretrained with
@@ -74,8 +103,13 @@ TO_INPUT = {
 
 
 def train_transform(config: TrainingConfig) -> A.Compose:
-    """Augmentation first, so CLAHE and top-hat are computed from the augmented image."""
-    return A.Compose([*AUGMENT, *TO_INPUT[config.channels]])
+    """Augmentation first, so CLAHE and top-hat are computed from the augmented image. Channel dropout is after the
+    normalisation, where 0 = average value of the channel; it teaches the network not to rely on one channel only.
+    The crop is last: CLAHE and top-hat depend on the image size, so they need the whole image as in validation."""
+    *prepare, to_tensor = TO_INPUT[config.channels]
+    channel_dropout = A.ChannelDropout(channel_drop_range=(1, 1), fill=0, p=config.channel_dropout)
+    crop = [A.RandomCrop(config.crop_size, config.crop_size)] if config.crop_size else []
+    return A.Compose([*(AUGMENT if config.augment else []), *prepare, channel_dropout, *crop, to_tensor])
 
 
 def val_transform(config: TrainingConfig) -> A.Compose:
@@ -109,10 +143,14 @@ def set_seed() -> None:
 def seed_worker(_worker_id: int) -> None:
     """Workers are started again every epoch as copies of the main process, including the random state of
     albumentations, so without this every epoch would repeat the same augmentations. torch.initial_seed() is
-    different in every epoch and follows from set_seed()."""
+    different in every epoch and follows from set_seed().
+
+    All augmentations share one generator. Not set_random_seed(): it gives each of them its own generator with the same
+    seed, so they all draw the same numbers, e.g. the horizontal and vertical flip would always come together."""
     dataset = get_worker_info().dataset
     dataset = dataset.dataset if isinstance(dataset, Subset) else dataset
-    dataset.transform.set_random_seed(torch.initial_seed() % 2**32)
+    seed = torch.initial_seed() % 2**32
+    dataset.transform.set_random_state(np.random.default_rng(seed), random.Random(seed))
 
 
 def make_loader(dataset: SampleDataset | Subset, config: TrainingConfig, shuffle: bool) -> DataLoader:

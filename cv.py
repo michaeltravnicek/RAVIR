@@ -6,6 +6,7 @@
 #   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r34                     # 5 folds, every fold a new network
 #   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r50 --set encoder=resnet50 epochs=300
 #   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r34 --final             # all images, epochs = median best epoch
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/tuned --init cv_runs/r34    # continue from the models of r34
 #   python inference.py "RAVIR Dataset/own_test" cv_runs/r34/final_model.pt     # once, at the very end
 #   tensorboard --logdir cv_runs                                                # losses, http://localhost:6006
 # Results: cv_runs/<experiment>/cv_results.json and the table of all experiments cv_runs/experiments.csv, see results.py
@@ -38,10 +39,19 @@ def config_with(changes: list[str]) -> TrainingConfig:
         name, _, value = change.partition("=")
         if name not in types:
             raise SystemExit(f"--set {change}: use name=value with one of {list(types)}")
-        values[name] = types[name](value)
+        if types[name] is bool:  # bool("false") would be True
+            if value.lower() not in ("true", "false"):
+                raise SystemExit(f"--set {change}: use true or false")
+            values[name] = value.lower() == "true"
+        else:
+            values[name] = types[name](value)
     config = TrainingConfig(**values)
     if config.channels not in TO_INPUT:
         raise SystemExit(f"channels={config.channels}: use one of {list(TO_INPUT)}")
+    if not 0 <= config.channel_dropout <= 1 or (config.channel_dropout > 0 and config.channels == "gray"):
+        raise SystemExit("channel_dropout: use 0 to 1 and only with channels=clahe_tophat, gray has 3 equal channels")
+    if config.crop_size % 32 or not 0 <= config.crop_size <= config.image_size:
+        raise SystemExit(f"crop_size={config.crop_size}: use a multiple of 32 up to image_size, or 0 for whole images")
     return config
 
 
@@ -60,22 +70,45 @@ def evaluate_fold(net, dataset: SampleDataset, indices, dataset_path: Path, devi
     return images
 
 
-def cross_validation(dataset_path: Path, out: Path, config: TrainingConfig, device: torch.device) -> None:
+def check_init(init: Path, folds: list[list[str]], config: TrainingConfig) -> None:
+    """The experiment `init` needs the same network and the same validation images (`folds`: ids of every fold),
+    otherwise the network would be validated on images it has already been trained on."""
+    before = load_config(init)
+    if (before.encoder, before.channels) != (config.encoder, config.channels):
+        raise SystemExit(f"{init} has encoder={before.encoder} channels={before.channels}, set the same ones")
+    finished = json.loads((init / CV_RESULTS).read_text())["folds"]
+    if len(finished) < len(folds):
+        raise SystemExit(f"{init} has only {len(finished)} finished folds, use --folds {len(finished)}")
+    if any(set(fold["images"]) != set(ids) for fold, ids in zip(finished, folds)):
+        raise SystemExit(f"{init} has different validation images")
+
+
+def cross_validation(dataset_path: Path, out: Path, config: TrainingConfig, device: torch.device,
+                     init: Path | None = None, n_folds: int = 5) -> None:
+    """`init` = experiment whose models are trained further, None = new networks. `n_folds` < 5 = only a quick look at
+    the first folds, without the mean and without a row in experiments.csv."""
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} already contains an experiment, choose a new --out (or delete the folder yourself)")
     check_split(dataset_path)
-    out.mkdir(parents=True, exist_ok=True)
     data = {"run": run_info(), "dataset": str(dataset_path), "config": vars(config), "folds": []}
+    if init is not None:
+        data["init"] = str(init)
 
     train_full = SampleDataset(dataset_path, config.image_size, train_transform(config))
     val_full = SampleDataset(dataset_path, config.image_size, val_transform(config))
     split = KFold(n_splits=5, shuffle=True, random_state=42).split(range(len(train_full)))  # same in every experiment
+    split = list(split)[:n_folds]
+    if init is not None:
+        check_init(init, [[train_full.image_ids[i] for i in val_idx] for _, val_idx in split], config)
+    out.mkdir(parents=True, exist_ok=True)
 
     for fold, (train_idx, val_idx) in enumerate(split, start=1):
         print(f"\n=== fold {fold}/5 | val: {[train_full.image_ids[i] for i in val_idx]}")
         start = time.time()
         set_seed()
         net, optimizer, loss = build_model(config, device)  # new network for every fold
+        if init is not None:
+            net.load_state_dict(torch.load(init / f"fold{fold}.pt", map_location=device))
         train_dl = make_loader(Subset(train_full, train_idx), config, shuffle=True)
         val_dl = make_loader(Subset(val_full, val_idx), config, shuffle=False)
         model_path = out / f"fold{fold}.pt"
@@ -93,6 +126,9 @@ def cross_validation(dataset_path: Path, out: Path, config: TrainingConfig, devi
                               "train_losses": train_losses, "val_losses": val_losses})
         save_json(out / CV_RESULTS, data)  # after every fold, so an interrupted run keeps the finished ones
 
+    if n_folds < 5:
+        print(f"\nonly {n_folds} of 5 folds were run, compare them with the same folds of other experiments")
+        return
     print("\nmean ± std over folds:")
     data["summary"] = {"median_best_epoch": int(np.median([fold["best_epoch"] for fold in data["folds"]]))}
     for name in mean:
@@ -111,6 +147,8 @@ def final_training(dataset_path: Path, out: Path, device: torch.device) -> None:
     if "summary" not in data:
         raise SystemExit(f"the cross-validation in {out} is not finished")
     check_split(dataset_path)
+    if "init" in data and not (Path(data["init"]) / "final_model.pt").exists():
+        raise SystemExit(f"first run --final for {data['init']}, this experiment continues from its final model")
     epochs = data["summary"]["median_best_epoch"]
     print(f"final training on all images, {epochs} epochs")
 
@@ -118,6 +156,8 @@ def final_training(dataset_path: Path, out: Path, device: torch.device) -> None:
     dataset = SampleDataset(dataset_path, config.image_size, train_transform(config))
     loader = make_loader(dataset, config, shuffle=True)
     net, optimizer, loss = build_model(config, device)
+    if "init" in data:  # continues from the final model of the first experiment
+        net.load_state_dict(torch.load(Path(data["init"]) / "final_model.pt", map_location=device))
     for epoch in range(epochs):
         train_loss = train(net, loader, loss, optimizer, device, config.accumulation_steps)
         print(f"Epoch {epoch}, train loss: {train_loss:.5f}")
@@ -132,11 +172,13 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True, help="folder of this experiment, e.g. cv_runs/r34")
     parser.add_argument("--set", nargs="+", default=[], metavar="NAME=VALUE",
                         help="change TrainingConfig for this experiment only, e.g. encoder=resnet50 epochs=300")
+    parser.add_argument("--init", type=Path, help="experiment whose fold models are trained further, e.g. cv_runs/r34")
+    parser.add_argument("--folds", type=int, default=5, choices=range(1, 6), help="run only the first folds")
     parser.add_argument("--final", action="store_true",
                         help="after the cross-validation: train on all images with the config it was run with")
     args = parser.parse_args()
-    if args.final and args.set:
-        parser.error("--final uses the config of the cross-validation, --set would have no effect")
+    if args.final and (args.set or args.init or args.folds != 5):
+        parser.error("--final uses the settings of the cross-validation, --set, --init and --folds have no effect")
 
     device = get_device()
     print(f"Computing with {device}!")
@@ -145,4 +187,4 @@ if __name__ == "__main__":
     else:
         config = config_with(args.set)
         print(f"Config: {vars(config)}")
-        cross_validation(args.dataset_path, args.out, config, device)
+        cross_validation(args.dataset_path, args.out, config, device, args.init, args.folds)

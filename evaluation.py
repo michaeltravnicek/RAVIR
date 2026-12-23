@@ -1,6 +1,6 @@
 # Description:
 # From a trained network to the final class map and its metrics, the same for cv.py and inference.py:
-#   1. predict():        average of 8 rotated / mirrored views of the image
+#   1. predict():        average of 4 mirrored views of the image
 #   2. vote_segments():  every vessel segment (piece between branchings) gets one class, artery or vein
 #   3. evaluate():       metrics against the ground truth
 
@@ -34,15 +34,14 @@ def swapped_share(pred: np.ndarray, gt: np.ndarray) -> float:
 @torch.no_grad()
 def predict(net, x: Tensor, size: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
     """Class probabilities [3, H, W] at the resolution `size` (height, width) for one square input x [1, 3, h, h]:
-    of the plain prediction, and averaged over 8 views (4 rotations x mirroring).
-    The network makes different mistakes in every view, so the average is more reliable."""
+    of the plain prediction, and averaged over 4 views (original, mirrored horizontally, vertically and both).
+    The network makes different mistakes in every view, so the average is more reliable. Only views similar to the
+    training images make sense: they are mirrored, but never rotated by 90 degrees, see AUGMENT in training.py."""
     net.eval()
     views = []
-    for turn in range(4):
-        for mirror in (False, True):
-            view = torch.rot90(x, turn, (2, 3))
-            logits = net(view.flip(3) if mirror else view)
-            views.append(torch.rot90(logits.flip(3) if mirror else logits, -turn, (2, 3)))  # back to the original position
+    for axes in ((), (3,), (2,), (2, 3)):
+        logits = net(x.flip(axes) if axes else x)
+        views.append(logits.flip(axes) if axes else logits)  # back to the original position
     plain = F.interpolate(views[0], size=size, mode="bilinear", align_corners=False).softmax(dim=1)
     average = torch.stack([logits.softmax(dim=1) for logits in views]).mean(dim=0)
     average = F.interpolate(average, size=size, mode="bilinear", align_corners=False)
@@ -72,7 +71,7 @@ def vote_segments(prob: np.ndarray) -> np.ndarray:
 
 
 def evaluate(prob: np.ndarray, final: np.ndarray, gt: np.ndarray) -> dict[str, float]:
-    """Metrics of one image. "final" = after averaging 8 views and voting, the others are of the plain prediction."""
+    """Metrics of one image. "final" = after averaging 4 views and voting, the others are of the plain prediction."""
     pred = prob.argmax(axis=0)
     return {
         "dice": mean_dice(pred, gt),

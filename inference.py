@@ -27,7 +27,7 @@ def inference(dataset_path: Path, model_path: Path) -> None:
         model_path: Path to the model file.
 
     Saves:
-        predictions (average of 8 views + voting, see evaluation.py) to 'output_predictions' folder. The files can be
+        predictions (average of 4 views + voting, see evaluation.py) to 'output_predictions' folder. The files can be
             saved in a flat structure with the same name as the input file.
         metrics (only for a model from cv.py and images with masks) to eval_<model>_<dataset>.json next to the model
             and pictures with an error map to images/<dataset>_<id>.jpg there.
