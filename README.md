@@ -20,6 +20,7 @@ python3 -m venv .venv
 | [report.ipynb](report.ipynb) | the report: baseline, improvements, comparison and final test |
 | [training.py](training.py) | settings (`TrainingConfig`), augmentations (`AUGMENT`) and the training loop |
 | [network.py](network.py) | the network |
+| [slo_network.py](slo_network.py) | network from [SLOctolyzer](https://github.com/jaburke166/SLOctolyzer) (weights under GPL-3.0) for fine-tuning on RAVIR |
 | [losses.py](losses.py) | cross-entropy + Dice + clDice loss |
 | [dataset.py](dataset.py) | loading of images and masks, CLAHE and black top-hat channels |
 | [cv.py](cv.py) | 5-fold cross-validation and the final training on all images, diagram in [cv_schema.png](cv_schema.png) |

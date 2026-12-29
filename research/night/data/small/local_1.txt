@@ -1,0 +1,9 @@
+fold 1 epoch 25 loss 1.150 32 s
+fold 1 epoch 50 loss 1.042 60 s
+fold 1 epoch 75 loss 1.014 90 s
+fold 1 epoch 100 loss 0.960 121 s
+fold 2 epoch 25 loss 1.107 149 s
+fold 2 epoch 50 loss 1.046 179 s
+fold 2 epoch 75 loss 1.013 210 s
+fold 2 epoch 100 loss 0.934 240 s
+RESULT {"variant": "local", "seed": 1, "epochs": 100, "parameters": 37395, "validation": {"plain": 0.5375, "voted": 0.5816, "swapped": 0.227, "vessels": 0.7519}, "training": {"plain": 0.569, "voted": 0.588, "swapped": 0.2426, "vessels": 0.7794}, "seconds": 241}

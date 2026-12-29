@@ -1,0 +1,9 @@
+103    0 swapped 0.483 without spreading 0.483 gain 0.30 0.30 price side -0.010 centre -0.000 evidence beginning 0.00 elsewhere 0.00
+103  250 swapped 0.442 without spreading 0.442 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.83 elsewhere 0.89
+103  500 swapped 0.379 without spreading 0.379 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.87 elsewhere 0.80
+103  750 swapped 0.370 without spreading 0.370 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.91 elsewhere 0.81
+103 1000 swapped 0.381 without spreading 0.381 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.91 elsewhere 0.84
+103 1250 swapped 0.372 without spreading 0.372 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.94 elsewhere 0.84
+103 1500 swapped 0.368 without spreading 0.368 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.94 elsewhere 0.85
+103 1750 swapped 0.370 without spreading 0.370 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.93 elsewhere 0.85
+103 2000 swapped 0.369 without spreading 0.369 gain 0.25 0.25 price side 0.015 centre 0.023 evidence beginning 0.93 elsewhere 0.84

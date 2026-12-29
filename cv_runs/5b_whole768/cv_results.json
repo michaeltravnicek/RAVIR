@@ -1,0 +1,54 @@
+{
+  "run": {
+    "date": "2026-12-24T02:27:46",
+    "git_commit": "b587efd",
+    "uncommitted_code": true
+  },
+  "dataset": "RAVIR Dataset/train_cv",
+  "config": {
+    "encoder": "resnet34",
+    "image_size": 768,
+    "crop_size": 0,
+    "crops_per_image": 1,
+    "channels": "gray",
+    "augment": true,
+    "channel_dropout": 0.0,
+    "batch_size": 1,
+    "accumulation_steps": 2,
+    "epochs": 100,
+    "patience": 40,
+    "freeze_epochs": 0,
+    "learning_rate": 5e-05,
+    "weight_decay": 1e-05,
+    "dice_weight": 1.0,
+    "cldice_weight": 0.2
+  },
+  "folds": [],
+  "init": "cv_runs/5a_crops256",
+  "final": {
+    "date": "2026-12-24T02:34:16",
+    "git_commit": "b587efd",
+    "uncommitted_code": true,
+    "epochs": 100,
+    "images": [
+      "IR_Case_017",
+      "IR_Case_019",
+      "IR_Case_021",
+      "IR_Case_022",
+      "IR_Case_023",
+      "IR_Case_035",
+      "IR_Case_036",
+      "IR_Case_038",
+      "IR_Case_040",
+      "IR_Case_041",
+      "IR_Case_043",
+      "IR_Case_044",
+      "IR_Case_049",
+      "IR_Case_051",
+      "IR_Case_052",
+      "IR_Case_053",
+      "IR_Case_056",
+      "IR_Case_058"
+    ]
+  }
+}

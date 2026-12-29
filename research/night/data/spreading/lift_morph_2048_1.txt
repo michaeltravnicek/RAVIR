@@ -1,0 +1,1 @@
+{"variant": "lift_morph", "pictures": 2048, "seed": 1, "dice": 0.8808228075504303, "swapped": 0.10716923044920798, "vessels": 0.9866088032722473, "train_dice": 0.8795308470726013, "parameters": 8287, "seconds": 461}

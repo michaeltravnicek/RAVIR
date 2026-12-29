@@ -1,0 +1,46 @@
+{
+ "morph4": {
+  "gain": 0.10092148405703705,
+  "share of the variance": 0.8647033362082314,
+  "rest in vessels / elsewhere": 1.3642689444256162,
+  "rest in thin / elsewhere": 1.3492159483302986,
+  "rest / contrast of x": 0.039429751365315936,
+  "answers with contrast only": {
+   "dice": 0.8062,
+   "thin_found": 0.7260180775585576,
+   "thin_right_class": 0.8905845604640785,
+   "false_share": 0.1588396846952788
+  },
+  "changed by that": 0.01604356563824262
+ },
+ "conv4": {
+  "gain": 0.1279498640292825,
+  "share of the variance": 0.8683480514644905,
+  "rest in vessels / elsewhere": 1.29847640534204,
+  "rest in thin / elsewhere": 1.3319437111669943,
+  "rest / contrast of x": 0.04934448886725308,
+  "answers with contrast only": {
+   "dice": 0.8059,
+   "thin_found": 0.7228107687821945,
+   "thin_right_class": 0.8922952803549818,
+   "false_share": 0.15688914657125638
+  },
+  "changed by that": 0.02209516060989574
+ },
+ "toy": {
+  "morph4": {
+   "networks": 10,
+   "gain": 0.05386498895785438,
+   "share of the variance": 0.024967137061282563,
+   "rest in objects / elsewhere": 4.157633182817337,
+   "rest / contrast of x": 1.0789753736653114
+  },
+  "conv4": {
+   "networks": 10,
+   "gain": 1.161997499933786,
+   "share of the variance": 0.10883224347485565,
+   "rest in objects / elsewhere": 3.265745599385852,
+   "rest / contrast of x": 3.6002473467063982
+  }
+ }
+}

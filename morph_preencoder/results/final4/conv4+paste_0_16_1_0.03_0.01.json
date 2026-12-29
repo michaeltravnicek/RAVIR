@@ -1,0 +1,1 @@
+{"arm": "conv4+paste", "frozen": 0, "pictures": 16, "seed": 1, "lr": 0.03, "block_lr": 0.01, "steps": 1500, "loss": 0.012821435928344727, "dice": 0.8874329874100566, "bright": 0.8809090909090909, "dark": 0.8939568839110223, "parameters": 16291, "seconds": 185.1, "gb": 1.7}

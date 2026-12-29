@@ -1,0 +1,9 @@
+certainty |artery-vein|: right 0.993 swapped 0.746 share of swapped above 0.8: 0.46
+forced weight 0 {'plain': 0.7918, 'voted': 0.7906, 'swapped': 0.0713, 'vessels': 0.8552}
+forced weight 0.02 {'plain': 0.7913, 'voted': 0.7906, 'swapped': 0.0711, 'vessels': 0.8551}
+forced weight 0.05 {'plain': 0.7906, 'voted': 0.7896, 'swapped': 0.0717, 'vessels': 0.8547}
+forced weight 0.1 {'plain': 0.7885, 'voted': 0.7877, 'swapped': 0.0723, 'vessels': 0.8533}
+forced weight 0.2 {'plain': 0.7826, 'voted': 0.7814, 'swapped': 0.0742, 'vessels': 0.848}
+forced weight 0.5 {'plain': 0.7619, 'voted': 0.76, 'swapped': 0.0768, 'vessels': 0.8264}
+start of fold 1, training pictures {'plain': 0.8532, 'voted': 0.8499, 'swapped': 0.0183, 'vessels': 0.866}
+start of fold 1, validation pictures {'plain': 0.7962, 'voted': 0.7984, 'swapped': 0.0573, 'vessels': 0.8478}

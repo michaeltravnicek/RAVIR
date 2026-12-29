@@ -1,0 +1,9 @@
+input_choice 42
+input_gated 42
+none 42
+input_choice 1
+input_gated 1
+none 1
+input_choice 2
+input_gated 2
+none 2

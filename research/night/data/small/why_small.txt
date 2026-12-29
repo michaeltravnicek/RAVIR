@@ -1,0 +1,2 @@
+local 24 pictures; right class: single pixels 0.718, average of the segment 0.764, most certain pixel 0.753; segments with certain pixels of both classes 0.35
+unet 16 pictures; right class: single pixels 0.786, average of the segment 0.800, most certain pixel 0.800; segments with certain pixels of both classes 0.23

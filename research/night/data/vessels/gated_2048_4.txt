@@ -1,0 +1,1 @@
+{"variant": "gated", "pictures": 2048, "seed": 4, "dice": 0.9285754561424255, "train_dice": 0.9294450283050537, "parameters": 11417}

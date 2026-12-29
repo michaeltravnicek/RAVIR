@@ -1,0 +1,42 @@
+{
+  "args": {
+    "arm": "input_gated",
+    "loss": "usual",
+    "name": "night_input_gated_1",
+    "folds": [
+      1,
+      2
+    ],
+    "epochs": 30,
+    "lr": 2e-05,
+    "new_lr": 0.001,
+    "seed": 1,
+    "save": false
+  },
+  "alone": {
+    "plain": 0.7893,
+    "voted": 0.7906,
+    "swapped": 0.0687,
+    "vessels": 0.8522
+  },
+  "with_ours": {
+    "plain": 0.792,
+    "voted": 0.7876,
+    "swapped": 0.0738,
+    "vessels": 0.8535
+  },
+  "reference_alone": {
+    "plain": 0.7918,
+    "voted": 0.7906,
+    "swapped": 0.0713,
+    "vessels": 0.8552
+  },
+  "reference_with_ours": {
+    "plain": 0.7952,
+    "voted": 0.7946,
+    "swapped": 0.0681,
+    "vessels": 0.8562
+  },
+  "minutes": 6.8,
+  "gb": 5.08
+}

@@ -1,0 +1,305 @@
+both local seed 0: error 0.0371 (white 0.0457, black 0.0268), with constant weights 0.0631, 270 parameters
+  white: layer 1 [0.02 0.46 0.52], layer 2 [0.93 0.01 0.06]
+  black: layer 1 [0.   0.97 0.02], layer 2 [0.95 0.01 0.04]
+both local seed 1: error 0.0366 (white 0.0321, black 0.0404), with constant weights 0.0539, 270 parameters
+  white: layer 1 [0.99 0.   0.01], layer 2 [0.07 0.76 0.17]
+  black: layer 1 [0.64 0.02 0.34], layer 2 [0.01 0.96 0.03]
+both local seed 2: error 0.0387 (white 0.0279, black 0.0466), with constant weights 0.0786, 270 parameters
+  white: layer 1 [0.95 0.   0.05], layer 2 [0.02 0.88 0.1 ]
+  black: layer 1 [0.26 0.05 0.69], layer 2 [0.02 0.86 0.12]
+both local seed 3: error 0.0370 (white 0.0324, black 0.0409), with constant weights 0.0601, 270 parameters
+  white: layer 1 [0.97 0.   0.02], layer 2 [0.01 0.8  0.19]
+  black: layer 1 [0.54 0.   0.46], layer 2 [0.   0.98 0.02]
+both local seed 4: error 0.0369 (white 0.0471, black 0.0238), with constant weights 0.0646, 270 parameters
+  white: layer 1 [0.05 0.43 0.52], layer 2 [0.97 0.   0.02]
+  black: layer 1 [0.   0.97 0.03], layer 2 [0.98 0.01 0.02]
+both pixel seed 0: error 0.0204 (white 0.0240, black 0.0164), with constant weights 0.1044, 1366 parameters
+  white: layer 1 [0.3  0.58 0.12], layer 2 [1. 0. 0.]
+  black: layer 1 [0.01 0.98 0.01], layer 2 [1. 0. 0.]
+both pixel seed 1: error 0.0244 (white 0.0188, black 0.0287), with constant weights 0.0891, 1366 parameters
+  white: layer 1 [0.96 0.   0.03], layer 2 [0.22 0.6  0.18]
+  black: layer 1 [0.56 0.02 0.42], layer 2 [0.04 0.93 0.04]
+both pixel seed 2: error 0.0218 (white 0.0267, black 0.0160), with constant weights 0.1160, 1366 parameters
+  white: layer 1 [0.28 0.68 0.04], layer 2 [1. 0. 0.]
+  black: layer 1 [0.   0.99 0.01], layer 2 [1. 0. 0.]
+both pixel seed 3: error 0.0224 (white 0.0265, black 0.0177), with constant weights 0.1190, 1366 parameters
+  white: layer 1 [0.26 0.68 0.06], layer 2 [1. 0. 0.]
+  black: layer 1 [0.   0.99 0.  ], layer 2 [1. 0. 0.]
+both pixel seed 4: error 0.0216 (white 0.0264, black 0.0158), with constant weights 0.1144, 1366 parameters
+  white: layer 1 [0.31 0.68 0.02], layer 2 [1. 0. 0.]
+  black: layer 1 [0.   0.99 0.  ], layer 2 [1. 0. 0.]
+both plain seed 0: error 0.0375 (white 0.0410, black 0.0340), with constant weights nan, 256 parameters
+both plain seed 1: error 0.0367 (white 0.0392, black 0.0342), with constant weights nan, 256 parameters
+both plain seed 2: error 0.0750 (white 0.0796, black 0.0705), with constant weights nan, 256 parameters
+both plain seed 3: error 0.0653 (white 0.0767, black 0.0526), with constant weights nan, 256 parameters
+both plain seed 4: error 0.0396 (white 0.0417, black 0.0375), with constant weights nan, 256 parameters
+both plain_wide seed 0: error 0.0323 (white 0.0346, black 0.0300), with constant weights nan, 1378 parameters
+both plain_wide seed 1: error 0.0346 (white 0.0358, black 0.0335), with constant weights nan, 1378 parameters
+both plain_wide seed 2: error 0.0299 (white 0.0314, black 0.0285), with constant weights nan, 1378 parameters
+both plain_wide seed 3: error 0.0331 (white 0.0355, black 0.0308), with constant weights nan, 1378 parameters
+both plain_wide seed 4: error 0.0450 (white 0.0478, black 0.0421), with constant weights nan, 1378 parameters
+both smooth_pixel seed 0: error 0.0203 (white 0.0080, black 0.0271), with constant weights 0.1086, 1366 parameters
+  white: layer 1 [0.94 0.05 0.  ], layer 2 [0.04 0.95 0.01]
+  black: layer 1 [0.51 0.43 0.06], layer 2 [0.03 0.96 0.01]
+both smooth_pixel seed 1: error 0.0179 (white 0.0080, black 0.0237), with constant weights 0.1128, 1366 parameters
+  white: layer 1 [0.91 0.08 0.01], layer 2 [0.03 0.97 0.  ]
+  black: layer 1 [0.53 0.45 0.03], layer 2 [0.03 0.97 0.  ]
+both smooth_pixel seed 2: error 0.0173 (white 0.0227, black 0.0099), with constant weights 0.1166, 1366 parameters
+  white: layer 1 [0.33 0.57 0.1 ], layer 2 [0.99 0.   0.  ]
+  black: layer 1 [0.02 0.97 0.02], layer 2 [1. 0. 0.]
+both smooth_pixel seed 3: error 0.0191 (white 0.0253, black 0.0106), with constant weights 0.1171, 1366 parameters
+  white: layer 1 [0.31 0.56 0.12], layer 2 [1. 0. 0.]
+  black: layer 1 [0.01 0.98 0.02], layer 2 [1. 0. 0.]
+both smooth_pixel seed 4: error 0.0180 (white 0.0240, black 0.0093), with constant weights 0.1190, 1366 parameters
+  white: layer 1 [0.32 0.55 0.13], layer 2 [1. 0. 0.]
+  black: layer 1 [0.   0.98 0.01], layer 2 [1. 0. 0.]
+both smooth_statistics seed 0: error 0.0428 (white 0.0336, black 0.0498), with constant weights 0.0433, 414 parameters
+  white: layer 1 [0.97 0.   0.03], layer 2 [0.   0.98 0.02]
+  black: layer 1 [0.97 0.   0.03], layer 2 [0.   0.98 0.02]
+both smooth_statistics seed 1: error 0.0676 (white 0.0685, black 0.0668), with constant weights 0.0690, 414 parameters
+  white: layer 1 [0.02 0.   0.98], layer 2 [0.47 0.2  0.32]
+  black: layer 1 [0.02 0.   0.98], layer 2 [0.47 0.2  0.33]
+both smooth_statistics seed 2: error 0.0664 (white 0.0645, black 0.0682), with constant weights 0.0689, 414 parameters
+  white: layer 1 [0.45 0.   0.55], layer 2 [0.5  0.16 0.33]
+  black: layer 1 [0.45 0.   0.55], layer 2 [0.5  0.16 0.34]
+both smooth_statistics seed 3: error 0.0457 (white 0.0361, black 0.0531), with constant weights 0.0470, 414 parameters
+  white: layer 1 [0.95 0.   0.05], layer 2 [0.   0.96 0.04]
+  black: layer 1 [0.95 0.   0.05], layer 2 [0.   0.96 0.04]
+both smooth_statistics seed 4: error 0.0460 (white 0.0436, black 0.0481), with constant weights 0.0463, 414 parameters
+  white: layer 1 [0.09 0.82 0.09], layer 2 [0.98 0.01 0.02]
+  black: layer 1 [0.09 0.82 0.09], layer 2 [0.98 0.01 0.02]
+both smooth_statistics_local seed 0: error 0.0333 (white 0.0218, black 0.0411), with constant weights 0.1041, 414 parameters
+  white: layer 1 [0.98 0.01 0.01], layer 2 [0.02 0.92 0.06]
+  black: layer 1 [0.27 0.37 0.36], layer 2 [0.01 0.97 0.02]
+both smooth_statistics_local seed 1: error 0.0321 (white 0.0221, black 0.0391), with constant weights 0.0979, 414 parameters
+  white: layer 1 [0.98 0.01 0.01], layer 2 [0.   0.99 0.01]
+  black: layer 1 [0.31 0.37 0.32], layer 2 [0.   0.98 0.02]
+both smooth_statistics_local seed 2: error 0.0303 (white 0.0422, black 0.0108), with constant weights 0.0984, 414 parameters
+  white: layer 1 [0.46 0.18 0.36], layer 2 [0.98 0.01 0.01]
+  black: layer 1 [0.01 0.98 0.02], layer 2 [0.98 0.01 0.01]
+both smooth_statistics_local seed 3: error 0.0314 (white 0.0409, black 0.0186), with constant weights 0.0931, 414 parameters
+  white: layer 1 [0.45 0.2  0.34], layer 2 [0.97 0.01 0.02]
+  black: layer 1 [0.01 0.98 0.02], layer 2 [0.97 0.01 0.02]
+both smooth_statistics_local seed 4: error 0.0315 (white 0.0405, black 0.0197), with constant weights 0.0907, 414 parameters
+  white: layer 1 [0.41 0.23 0.35], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0.   0.98 0.02], layer 2 [0.99 0.   0.  ]
+both softmax seed 0: error 0.0641 (white 0.0614, black 0.0666), with constant weights 0.0644, 270 parameters
+  white: layer 1 [0.2  0.56 0.25], layer 2 [0.86 0.01 0.13]
+  black: layer 1 [0.2  0.56 0.25], layer 2 [0.86 0.01 0.13]
+both softmax seed 1: error 0.0415 (white 0.0377, black 0.0448), with constant weights 0.0420, 270 parameters
+  white: layer 1 [0.98 0.   0.02], layer 2 [0.02 0.95 0.03]
+  black: layer 1 [0.98 0.   0.02], layer 2 [0.02 0.95 0.03]
+both softmax seed 2: error 0.0696 (white 0.0664, black 0.0725), with constant weights 0.0699, 270 parameters
+  white: layer 1 [0.2  0.16 0.63], layer 2 [0.5  0.16 0.33]
+  black: layer 1 [0.21 0.16 0.63], layer 2 [0.5  0.17 0.33]
+both softmax seed 3: error 0.0455 (white 0.0381, black 0.0514), with constant weights 0.0464, 270 parameters
+  white: layer 1 [0.93 0.01 0.05], layer 2 [0.01 0.95 0.04]
+  black: layer 1 [0.93 0.02 0.06], layer 2 [0.01 0.95 0.04]
+both softmax seed 4: error 0.0467 (white 0.0486, black 0.0449), with constant weights 0.0468, 270 parameters
+  white: layer 1 [0.01 0.95 0.04], layer 2 [0.95 0.01 0.04]
+  black: layer 1 [0.01 0.95 0.04], layer 2 [0.95 0.01 0.04]
+both statistics seed 0: error 0.0438 (white 0.0367, black 0.0494), with constant weights 0.0447, 414 parameters
+  white: layer 1 [0.98 0.   0.02], layer 2 [0.01 0.96 0.04]
+  black: layer 1 [0.98 0.   0.02], layer 2 [0.01 0.96 0.04]
+both statistics seed 1: error 0.0465 (white 0.0423, black 0.0501), with constant weights 0.0477, 414 parameters
+  white: layer 1 [0.98 0.   0.02], layer 2 [0.02 0.88 0.1 ]
+  black: layer 1 [0.97 0.   0.03], layer 2 [0.02 0.89 0.1 ]
+both statistics seed 2: error 0.0675 (white 0.0629, black 0.0715), with constant weights 0.0687, 414 parameters
+  white: layer 1 [0.39 0.05 0.56], layer 2 [0.51 0.15 0.34]
+  black: layer 1 [0.39 0.05 0.55], layer 2 [0.51 0.15 0.34]
+both statistics seed 3: error 0.0508 (white 0.0469, black 0.0542), with constant weights 0.0511, 414 parameters
+  white: layer 1 [0.07 0.86 0.07], layer 2 [0.96 0.01 0.03]
+  black: layer 1 [0.06 0.86 0.07], layer 2 [0.96 0.01 0.03]
+both statistics seed 4: error 0.0446 (white 0.0509, black 0.0379), with constant weights 0.0450, 414 parameters
+  white: layer 1 [0.02 0.92 0.07], layer 2 [0.96 0.01 0.03]
+  black: layer 1 [0.02 0.92 0.06], layer 2 [0.96 0.01 0.03]
+mixed gumbel seed 0: error 0.0409 (white 0.0505, black 0.0282), with constant weights 0.1110, 270 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.51 0.   0.49]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.   0.01]
+mixed gumbel seed 1: error 0.0424 (white 0.0368, black 0.0473), with constant weights 0.0424, 270 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+mixed gumbel seed 2: error 0.0409 (white 0.0542, black 0.0202), with constant weights 0.0870, 270 parameters
+  white: layer 1 [0. 0. 1.], layer 2 [1. 0. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed gumbel seed 3: error 0.0452 (white 0.0552, black 0.0323), with constant weights 0.0754, 270 parameters
+  white: layer 1 [0. 0. 1.], layer 2 [1. 0. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed gumbel seed 4: error 0.0409 (white 0.0551, black 0.0176), with constant weights 0.0906, 270 parameters
+  white: layer 1 [0. 0. 1.], layer 2 [1. 0. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed gumbel_balance seed 0: error 0.0454 (white 0.0298, black 0.0569), with constant weights 0.0899, 270 parameters
+  white: layer 1 [0.99 0.   0.01], layer 2 [0.04 0.66 0.3 ]
+  black: layer 1 [0.   0.31 0.69], layer 2 [0.03 0.7  0.26]
+mixed gumbel_balance seed 1: error 0.0459 (white 0.0508, black 0.0404), with constant weights 0.1068, 270 parameters
+  white: layer 1 [0.42 0.   0.58], layer 2 [0.61 0.36 0.04]
+  black: layer 1 [0.41 0.57 0.03], layer 2 [0.52 0.44 0.04]
+mixed gumbel_balance seed 2: error 0.0473 (white 0.0483, black 0.0463), with constant weights 0.1087, 270 parameters
+  white: layer 1 [0.52 0.   0.48], layer 2 [0.55 0.37 0.08]
+  black: layer 1 [0.04 0.73 0.23], layer 2 [0.55 0.33 0.12]
+mixed gumbel_balance seed 3: error 0.0476 (white 0.0504, black 0.0446), with constant weights 0.1059, 270 parameters
+  white: layer 1 [0.63 0.   0.37], layer 2 [0.44 0.45 0.11]
+  black: layer 1 [0.   0.54 0.46], layer 2 [0.46 0.46 0.08]
+mixed gumbel_balance seed 4: error 0.0487 (white 0.0553, black 0.0411), with constant weights 0.1100, 270 parameters
+  white: layer 1 [0.49 0.   0.51], layer 2 [0.58 0.04 0.39]
+  black: layer 1 [0.   0.95 0.04], layer 2 [0.5  0.04 0.46]
+mixed local seed 0: error 0.0406 (white 0.0392, black 0.0419), with constant weights 0.0901, 270 parameters
+  white: layer 1 [0.41 0.13 0.46], layer 2 [0.68 0.23 0.09]
+  black: layer 1 [0.03 0.78 0.19], layer 2 [0.81 0.16 0.02]
+mixed local seed 1: error 0.0394 (white 0.0308, black 0.0465), with constant weights 0.0557, 270 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.05 0.87 0.07]
+  black: layer 1 [0.64 0.06 0.29], layer 2 [0.   0.93 0.07]
+mixed local seed 2: error 0.0407 (white 0.0353, black 0.0456), with constant weights 0.0507, 270 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.01 0.93 0.07]
+  black: layer 1 [0.67 0.   0.32], layer 2 [0.   0.95 0.05]
+mixed local seed 3: error 0.0412 (white 0.0342, black 0.0471), with constant weights 0.0629, 270 parameters
+  white: layer 1 [0.99 0.   0.  ], layer 2 [0.01 0.8  0.19]
+  black: layer 1 [0.5  0.04 0.46], layer 2 [0.   0.99 0.01]
+mixed local seed 4: error 0.0386 (white 0.0456, black 0.0300), with constant weights 0.0626, 270 parameters
+  white: layer 1 [0.07 0.44 0.49], layer 2 [0.96 0.01 0.03]
+  black: layer 1 [0.   0.99 0.  ], layer 2 [0.95 0.01 0.04]
+mixed pixel seed 0: error 0.0246 (white 0.0295, black 0.0183), with constant weights 0.1020, 1366 parameters
+  white: layer 1 [0.25 0.61 0.14], layer 2 [1. 0. 0.]
+  black: layer 1 [0.   0.99 0.01], layer 2 [1. 0. 0.]
+mixed pixel seed 1: error 0.0269 (white 0.0189, black 0.0330), with constant weights 0.0816, 1366 parameters
+  white: layer 1 [0.99 0.   0.01], layer 2 [0.16 0.66 0.18]
+  black: layer 1 [0.65 0.   0.35], layer 2 [0.01 0.97 0.01]
+mixed pixel seed 2: error 0.0248 (white 0.0296, black 0.0187), with constant weights 0.1071, 1366 parameters
+  white: layer 1 [0.33 0.5  0.16], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0.01 0.96 0.02], layer 2 [1. 0. 0.]
+mixed pixel seed 3: error 0.0250 (white 0.0284, black 0.0209), with constant weights 0.1241, 1366 parameters
+  white: layer 1 [0.32 0.64 0.04], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0.01 0.99 0.  ], layer 2 [1. 0. 0.]
+mixed pixel seed 4: error 0.0250 (white 0.0282, black 0.0213), with constant weights 0.1122, 1366 parameters
+  white: layer 1 [0.32 0.6  0.08], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0.01 0.97 0.02], layer 2 [1. 0. 0.]
+mixed plain seed 0: error 0.0490 (white 0.0458, black 0.0521), with constant weights nan, 256 parameters
+mixed plain seed 1: error 0.0384 (white 0.0397, black 0.0371), with constant weights nan, 256 parameters
+mixed plain seed 2: error 0.0754 (white 0.0813, black 0.0690), with constant weights nan, 256 parameters
+mixed plain seed 3: error 0.0699 (white 0.0790, black 0.0595), with constant weights nan, 256 parameters
+mixed plain seed 4: error 0.0401 (white 0.0411, black 0.0392), with constant weights nan, 256 parameters
+mixed plain_wide seed 0: error 0.0330 (white 0.0343, black 0.0316), with constant weights nan, 1378 parameters
+mixed plain_wide seed 1: error 0.0342 (white 0.0343, black 0.0340), with constant weights nan, 1378 parameters
+mixed plain_wide seed 2: error 0.0308 (white 0.0318, black 0.0299), with constant weights nan, 1378 parameters
+mixed plain_wide seed 3: error 0.0363 (white 0.0371, black 0.0356), with constant weights nan, 1378 parameters
+mixed plain_wide seed 4: error 0.0466 (white 0.0482, black 0.0450), with constant weights nan, 1378 parameters
+mixed smooth seed 0: error 0.0385 (white 0.0534, black 0.0109), with constant weights 0.0963, 270 parameters
+  white: layer 1 [0.43 0.03 0.54], layer 2 [0.86 0.07 0.07]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.01 0.  ]
+mixed smooth seed 1: error 0.0386 (white 0.0130, black 0.0530), with constant weights 0.0784, 270 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.   0.99 0.01]
+  black: layer 1 [0.05 0.   0.95], layer 2 [0.03 0.78 0.18]
+mixed smooth seed 2: error 0.0391 (white 0.0089, black 0.0545), with constant weights 0.0794, 270 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.01 0.95 0.04]
+  black: layer 1 [0.02 0.   0.98], layer 2 [0.01 0.94 0.05]
+mixed smooth seed 3: error 0.0391 (white 0.0532, black 0.0150), with constant weights 0.0966, 270 parameters
+  white: layer 1 [0.25 0.01 0.75], layer 2 [0.82 0.07 0.11]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.   0.01]
+mixed smooth seed 4: error 0.0381 (white 0.0522, black 0.0133), with constant weights 0.0976, 270 parameters
+  white: layer 1 [0.37 0.01 0.61], layer 2 [0.68 0.09 0.23]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.   0.  ]
+mixed smooth_pixel seed 0: error 0.0213 (white 0.0267, black 0.0138), with constant weights 0.1187, 1366 parameters
+  white: layer 1 [0.41 0.5  0.09], layer 2 [1. 0. 0.]
+  black: layer 1 [0.01 0.98 0.01], layer 2 [1. 0. 0.]
+mixed smooth_pixel seed 1: error 0.0232 (white 0.0070, black 0.0320), with constant weights 0.0841, 1366 parameters
+  white: layer 1 [0.99 0.   0.01], layer 2 [0. 1. 0.]
+  black: layer 1 [0.55 0.28 0.17], layer 2 [0. 1. 0.]
+mixed smooth_pixel seed 2: error 0.0231 (white 0.0283, black 0.0163), with constant weights 0.1141, 1366 parameters
+  white: layer 1 [0.02 0.44 0.54], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0.   0.96 0.04], layer 2 [1. 0. 0.]
+mixed smooth_pixel seed 3: error 0.0224 (white 0.0279, black 0.0150), with constant weights 0.1213, 1366 parameters
+  white: layer 1 [0.4  0.56 0.04], layer 2 [1. 0. 0.]
+  black: layer 1 [0.02 0.98 0.  ], layer 2 [1. 0. 0.]
+mixed smooth_pixel seed 4: error 0.0241 (white 0.0275, black 0.0202), with constant weights 0.1197, 1366 parameters
+  white: layer 1 [0.34 0.56 0.1 ], layer 2 [1. 0. 0.]
+  black: layer 1 [0.01 0.97 0.02], layer 2 [1. 0. 0.]
+mixed smooth_statistics seed 0: error 0.0208 (white 0.0130, black 0.0264), with constant weights 0.1351, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.01 0.  ]
+mixed smooth_statistics seed 1: error 0.0190 (white 0.0140, black 0.0229), with constant weights 0.1326, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.04 0.96 0.  ]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed smooth_statistics seed 2: error 0.0209 (white 0.0233, black 0.0182), with constant weights 0.1306, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.   0.99 0.  ]
+  black: layer 1 [0. 1. 0.], layer 2 [0.97 0.03 0.  ]
+mixed smooth_statistics seed 3: error 0.0208 (white 0.0196, black 0.0218), with constant weights 0.1348, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed smooth_statistics seed 4: error 0.0166 (white 0.0077, black 0.0222), with constant weights 0.1349, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.01 0.99 0.  ]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed smooth_statistics_local seed 0: error 0.0328 (white 0.0098, black 0.0454), with constant weights 0.1169, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.03 0.93 0.05]
+  black: layer 1 [0.15 0.53 0.31], layer 2 [0.02 0.95 0.03]
+mixed smooth_statistics_local seed 1: error 0.0340 (white 0.0186, black 0.0443), with constant weights 0.1133, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.   0.99 0.01]
+  black: layer 1 [0.16 0.46 0.38], layer 2 [0.   0.95 0.04]
+mixed smooth_statistics_local seed 2: error 0.0316 (white 0.0407, black 0.0185), with constant weights 0.0908, 414 parameters
+  white: layer 1 [0.51 0.16 0.33], layer 2 [0.98 0.01 0.01]
+  black: layer 1 [0.   0.99 0.  ], layer 2 [0.97 0.01 0.01]
+mixed smooth_statistics_local seed 3: error 0.0331 (white 0.0127, black 0.0451), with constant weights 0.1166, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.01 0.99 0.01]
+  black: layer 1 [0.16 0.49 0.35], layer 2 [0.   0.99 0.01]
+mixed smooth_statistics_local seed 4: error 0.0322 (white 0.0409, black 0.0201), with constant weights 0.0906, 414 parameters
+  white: layer 1 [0.52 0.17 0.32], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0.   0.99 0.01], layer 2 [0.99 0.   0.  ]
+mixed softmax seed 0: error 0.0414 (white 0.0535, black 0.0237), with constant weights 0.0805, 270 parameters
+  white: layer 1 [0.28 0.24 0.49], layer 2 [0.98 0.01 0.01]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed softmax seed 1: error 0.0439 (white 0.0435, black 0.0444), with constant weights 0.0506, 270 parameters
+  white: layer 1 [0.99 0.   0.01], layer 2 [0.   0.72 0.28]
+  black: layer 1 [0.8  0.02 0.18], layer 2 [0.   0.97 0.03]
+mixed softmax seed 2: error 0.0382 (white 0.0525, black 0.0128), with constant weights 0.0949, 270 parameters
+  white: layer 1 [0.32 0.01 0.67], layer 2 [0.86 0.06 0.07]
+  black: layer 1 [0. 1. 0.], layer 2 [0.97 0.02 0.01]
+mixed softmax seed 3: error 0.0432 (white 0.0542, black 0.0281), with constant weights 0.0734, 270 parameters
+  white: layer 1 [0.06 0.31 0.63], layer 2 [0.95 0.   0.05]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed softmax seed 4: error 0.0396 (white 0.0536, black 0.0161), with constant weights 0.0987, 270 parameters
+  white: layer 1 [0.45 0.   0.55], layer 2 [0.61 0.14 0.25]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed statistics seed 0: error 0.0243 (white 0.0222, black 0.0263), with constant weights 0.1271, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed statistics seed 1: error 0.0402 (white 0.0327, black 0.0465), with constant weights 0.0628, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.04 0.94 0.02]
+  black: layer 1 [0.49 0.01 0.5 ], layer 2 [0. 1. 0.]
+mixed statistics seed 2: error 0.0276 (white 0.0319, black 0.0223), with constant weights 0.1286, 414 parameters
+  white: layer 1 [0.96 0.   0.04], layer 2 [0.05 0.81 0.13]
+  black: layer 1 [0. 1. 0.], layer 2 [0.97 0.03 0.01]
+mixed statistics seed 3: error 0.0177 (white 0.0121, black 0.0220), with constant weights 0.1337, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.   0.  ]
+mixed statistics seed 4: error 0.0224 (white 0.0238, black 0.0209), with constant weights 0.1330, 414 parameters
+  white: layer 1 [0.98 0.   0.02], layer 2 [0.02 0.96 0.02]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.01 0.  ]
+mixed temperature seed 0: error 0.0439 (white 0.0525, black 0.0331), with constant weights 0.0664, 270 parameters
+  white: layer 1 [0.2  0.34 0.46], layer 2 [1. 0. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature seed 1: error 0.0404 (white 0.0542, black 0.0183), with constant weights 0.1006, 270 parameters
+  white: layer 1 [0.73 0.   0.27], layer 2 [0.63 0.21 0.16]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature seed 2: error 0.0368 (white 0.0499, black 0.0149), with constant weights 0.1076, 270 parameters
+  white: layer 1 [0.76 0.   0.24], layer 2 [0.48 0.19 0.32]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.   0.01]
+mixed temperature seed 3: error 0.0439 (white 0.0548, black 0.0291), with constant weights 0.0739, 270 parameters
+  white: layer 1 [0.07 0.18 0.75], layer 2 [0.91 0.03 0.06]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature seed 4: error 0.0427 (white 0.0478, black 0.0368), with constant weights 0.0536, 270 parameters
+  white: layer 1 [0.01 0.6  0.39], layer 2 [0.99 0.   0.01]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature_gumbel_statistics seed 0: error 0.0176 (white 0.0088, black 0.0232), with constant weights 0.1278, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature_gumbel_statistics seed 1: error 0.0217 (white 0.0190, black 0.0240), with constant weights 0.1303, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature_gumbel_statistics seed 2: error 0.0245 (white 0.0283, black 0.0201), with constant weights 0.1265, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]
+mixed temperature_gumbel_statistics seed 3: error 0.0222 (white 0.0121, black 0.0290), with constant weights 0.1325, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [0.97 0.03 0.  ]
+mixed temperature_gumbel_statistics seed 4: error 0.0238 (white 0.0236, black 0.0240), with constant weights 0.1301, 414 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0. 1. 0.]
+  black: layer 1 [0. 1. 0.], layer 2 [1. 0. 0.]

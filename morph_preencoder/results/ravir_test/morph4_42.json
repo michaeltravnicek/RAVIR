@@ -1,0 +1,35 @@
+{
+  "args": {
+    "variant": "morph4",
+    "seed": 42,
+    "epochs": 2,
+    "block_lr": 0.001,
+    "folder": "ravir_test"
+  },
+  "pictures": 14,
+  "held_out": [
+    0,
+    1,
+    5,
+    8
+  ],
+  "alone": {
+    "plain": 0.8059,
+    "voted": 0.8044,
+    "swapped": 0.0516,
+    "vessels": 0.8488
+  },
+  "with_ours": {
+    "plain": 0.8145,
+    "voted": 0.8144,
+    "swapped": 0.0469,
+    "vessels": 0.8553
+  },
+  "parameters": 16225,
+  "losses": [
+    0.4175,
+    0.426
+  ],
+  "minutes": 0.5,
+  "gb": 4.32
+}

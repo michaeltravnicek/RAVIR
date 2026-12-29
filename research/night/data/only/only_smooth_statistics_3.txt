@@ -1,0 +1,3 @@
+mixed only_smooth_statistics seed 3: error 0.0225 (white 0.0203, black 0.0246), with constant weights 0.1329, 280 parameters
+  white: layer 1 [1. 0. 0.], layer 2 [0.02 0.98 0.  ]
+  black: layer 1 [0. 1. 0.], layer 2 [0.99 0.01 0.  ]

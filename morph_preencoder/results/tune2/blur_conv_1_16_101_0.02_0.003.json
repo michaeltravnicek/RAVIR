@@ -1,0 +1,1 @@
+{"arm": "blur_conv", "frozen": 1, "pictures": 16, "seed": 101, "lr": 0.02, "block_lr": 0.003, "steps": 1500, "loss": 0.0009150505065917969, "dice": 0.8426980437079048, "bright": 0.8385250699096053, "dark": 0.8468710175062043, "parameters": 555, "seconds": 66.8, "gb": 0.56}

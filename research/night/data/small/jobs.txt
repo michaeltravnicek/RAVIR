@@ -1,0 +1,15 @@
+local 0
+local_conv 0
+local_morph 0
+unet 0
+unet_morph 0
+local 1
+local_conv 1
+local_morph 1
+unet 1
+unet_morph 1
+local 2
+local_conv 2
+local_morph 2
+unet 2
+unet_morph 2

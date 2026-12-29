@@ -1,0 +1,19 @@
+{
+  "variant": "unet",
+  "seed": 1,
+  "epochs": 100,
+  "parameters": 40099,
+  "validation": {
+    "plain": 0.6127,
+    "voted": 0.6243,
+    "swapped": 0.1999,
+    "vessels": 0.7865
+  },
+  "training": {
+    "plain": 0.6805,
+    "voted": 0.6961,
+    "swapped": 0.1301,
+    "vessels": 0.8022
+  },
+  "seconds": 199
+}

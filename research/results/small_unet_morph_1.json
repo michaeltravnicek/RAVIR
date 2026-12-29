@@ -1,0 +1,21 @@
+{
+  "variant": "unet_morph",
+  "seed": 1,
+  "epochs": 100,
+  "weight1": 0.2889,
+  "weight2": 0.2747,
+  "parameters": 40120,
+  "validation": {
+    "plain": 0.6196,
+    "voted": 0.6273,
+    "swapped": 0.1728,
+    "vessels": 0.7697
+  },
+  "training": {
+    "plain": 0.6753,
+    "voted": 0.6806,
+    "swapped": 0.1351,
+    "vessels": 0.7883
+  },
+  "seconds": 226
+}

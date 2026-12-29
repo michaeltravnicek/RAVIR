@@ -1,0 +1,9 @@
+fold 1 epoch 25 loss 1.100 30 s
+fold 1 epoch 50 loss 0.963 56 s
+fold 1 epoch 75 loss 0.892 84 s
+fold 1 epoch 100 loss 0.818 110 s
+fold 2 epoch 25 loss 1.078 139 s
+fold 2 epoch 50 loss 0.910 168 s
+fold 2 epoch 75 loss 0.858 196 s
+fold 2 epoch 100 loss 0.801 225 s
+RESULT {"variant": "unet_morph", "seed": 1, "epochs": 100, "weight1": 0.2889, "weight2": 0.2747, "parameters": 40120, "validation": {"plain": 0.6196, "voted": 0.6273, "swapped": 0.1728, "vessels": 0.7697}, "training": {"plain": 0.6753, "voted": 0.6806, "swapped": 0.1351, "vessels": 0.7883}, "seconds": 226}

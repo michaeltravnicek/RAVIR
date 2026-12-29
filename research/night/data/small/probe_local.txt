@@ -1,0 +1,1 @@
+RESULT {"variant": "local", "seed": 100, "epochs": 3, "parameters": 37395, "validation": {"plain": 0.1802, "voted": 0.1914, "swapped": 0.2569, "vessels": 0.3172}, "training": {"plain": 0.1069, "voted": 0.1141, "swapped": 0.4967, "vessels": 0.1848}, "seconds": 4}

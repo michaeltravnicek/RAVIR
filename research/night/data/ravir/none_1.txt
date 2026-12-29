@@ -1,0 +1,15 @@
+fold 1 epoch 5 loss 0.395 8.9 s
+fold 1 epoch 10 loss 0.416 8.8 s
+fold 1 epoch 15 loss 0.401 7.5 s
+fold 1 epoch 20 loss 0.421 8.9 s
+fold 1 epoch 25 loss 0.412 5.6 s
+fold 1 epoch 30 loss 0.428 9.0 s
+RESULT night_none_1 fold 1 {'plain': 0.8074, 'voted': 0.8081, 'swapped': 0.0503, 'vessels': 0.8512}
+fold 2 epoch 5 loss 0.368 7.3 s
+fold 2 epoch 10 loss 0.397 9.0 s
+fold 2 epoch 15 loss 0.374 9.0 s
+fold 2 epoch 20 loss 0.400 9.0 s
+fold 2 epoch 25 loss 0.367 8.9 s
+fold 2 epoch 30 loss 0.417 8.9 s
+RESULT night_none_1 fold 2 {'plain': 0.771, 'voted': 0.7696, 'swapped': 0.0909, 'vessels': 0.8538}
+RESULT night_none_1 {"args": {"arm": "none", "loss": "usual", "name": "night_none_1", "folds": [1, 2], "epochs": 30, "lr": 2e-05, "new_lr": 0.001, "seed": 1, "save": false}, "alone": {"plain": 0.7892, "voted": 0.7889, "swapped": 0.0706, "vessels": 0.8525}, "with_ours": {"plain": 0.7912, "voted": 0.788, "swapped": 0.0732, "vessels": 0.8537}, "reference_alone": {"plain": 0.7918, "voted": 0.7906, "swapped": 0.0713, "vessels": 0.8552}, "reference_with_ours": {"plain": 0.7952, "voted": 0.7946, "swapped": 0.0681, "vessels": 0.8562}, "minutes": 8.1, "gb": 4.2}

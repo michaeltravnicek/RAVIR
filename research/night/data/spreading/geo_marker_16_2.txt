@@ -1,0 +1,1 @@
+{"variant": "geo_marker", "pictures": 16, "seed": 2, "dice": 0.8378522992134094, "swapped": 0.146956594568563, "vessels": 0.9834492206573486, "train_dice": 0.9175293743610382, "parameters": 8054, "seconds": 71}

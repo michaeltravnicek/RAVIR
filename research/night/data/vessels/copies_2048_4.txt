@@ -1,0 +1,1 @@
+{"variant": "copies", "pictures": 2048, "seed": 4, "dice": 0.9297049641609192, "train_dice": 0.92994624376297, "parameters": 11449}

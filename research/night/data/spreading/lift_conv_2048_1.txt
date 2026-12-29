@@ -1,0 +1,1 @@
+{"variant": "lift_conv", "pictures": 2048, "seed": 1, "dice": 0.8588000237941742, "swapped": 0.13203786746387644, "vessels": 0.9895636439323425, "train_dice": 0.8652748763561249, "parameters": 8287, "seconds": 178}

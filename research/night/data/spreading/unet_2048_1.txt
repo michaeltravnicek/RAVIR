@@ -1,0 +1,1 @@
+{"variant": "unet", "pictures": 2048, "seed": 1, "dice": 0.8628044426441193, "swapped": 0.12717363093693226, "vessels": 0.988714337348938, "train_dice": 0.864337295293808, "parameters": 10187, "seconds": 14}

@@ -67,6 +67,18 @@ class DResUnet(nn.Module):
 
         self.block0 = double_conv(3, 32)  # full-resolution features straight from the input image
         self.conv10 = nn.Sequential(double_conv(32 + 32, 32), nn.Conv2d(32, out_channels, kernel_size=1))
+        self.encoder_frozen = False
+
+    def freeze_encoder(self, frozen: bool) -> None:
+        """Frozen = the pretrained encoder does not learn, only the decoder does."""
+        self.encoder_frozen = frozen
+        self.encoder.requires_grad_(not frozen)
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if self.encoder_frozen:
+            self.encoder.eval()  # otherwise its batch normalisation would still update the pretrained statistics
+        return self
 
     def forward(self, x):
         image = x

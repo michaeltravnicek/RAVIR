@@ -1,0 +1,1 @@
+{"variant": "geo_morph", "pictures": 2048, "seed": 1, "dice": 0.6206017434597015, "swapped": 0.37249015799150315, "vessels": 0.9900451302528381, "train_dice": 0.6263480186462402, "parameters": 8053, "seconds": 54}

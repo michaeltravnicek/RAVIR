@@ -1,0 +1,6 @@
+mixed seed 4: error 0.0446, plain CNN 0.0625, picture without a change 0.1476
+  layer 1: erosion 0.01 (contrast 0.002, error without it 0.045), dilation 0.97 (contrast 0.210, error without it 0.498), convolution 0.14 (contrast 0.022, error without it 0.068)
+  layer 2: erosion 0.89 (contrast 0.125, error without it 0.431), dilation 0.05 (contrast 0.010, error without it 0.061), convolution 0.14 (contrast 0.015, error without it 0.090)
+  error with constant weights: both layers 0.0481, only layer 1 0.0449, only layer 2 0.0469
+  white noise: error 0.0467, plain CNN 0.0625, weights [[0.0, 0.9800000190734863, 0.11999999731779099], [0.8999999761581421, 0.029999999329447746, 0.14000000059604645]]
+  black noise: error 0.0423, plain CNN 0.0626, weights [[0.009999999776482582, 0.9599999785423279, 0.1599999964237213], [0.8899999856948853, 0.07000000029802322, 0.12999999523162842]]

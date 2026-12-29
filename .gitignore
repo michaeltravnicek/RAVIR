@@ -236,6 +236,9 @@ cv_runs/**
 !cv_runs/experiments.csv
 runs/
 output_predictions/
+ensemble_predictions/
+# probabilities for research/finetune.py
+research/cache/
 # Graphviz DOT file written next to model_architecture.png
 model_architecture
 keras_version

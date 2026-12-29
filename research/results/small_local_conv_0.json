@@ -1,0 +1,21 @@
+{
+  "variant": "local_conv",
+  "seed": 0,
+  "epochs": 100,
+  "weight1": 0.2706,
+  "weight2": 0.2692,
+  "parameters": 37416,
+  "validation": {
+    "plain": 0.5417,
+    "voted": 0.5661,
+    "swapped": 0.2463,
+    "vessels": 0.7529
+  },
+  "training": {
+    "plain": 0.5767,
+    "voted": 0.6059,
+    "swapped": 0.2247,
+    "vessels": 0.7826
+  },
+  "seconds": 320
+}

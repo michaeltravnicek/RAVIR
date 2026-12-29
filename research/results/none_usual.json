@@ -1,0 +1,41 @@
+{
+  "args": {
+    "arm": "none",
+    "loss": "usual",
+    "name": null,
+    "folds": [
+      1,
+      2
+    ],
+    "epochs": 30,
+    "lr": 2e-05,
+    "new_lr": 0.001,
+    "save": false
+  },
+  "alone": {
+    "plain": 0.7894,
+    "voted": 0.7885,
+    "swapped": 0.0712,
+    "vessels": 0.8524
+  },
+  "with_ours": {
+    "plain": 0.7923,
+    "voted": 0.7895,
+    "swapped": 0.0719,
+    "vessels": 0.8538
+  },
+  "reference_alone": {
+    "plain": 0.7918,
+    "voted": 0.7906,
+    "swapped": 0.0713,
+    "vessels": 0.8552
+  },
+  "reference_with_ours": {
+    "plain": 0.7952,
+    "voted": 0.7946,
+    "swapped": 0.0681,
+    "vessels": 0.8562
+  },
+  "minutes": 2.4,
+  "gb": 4.2
+}

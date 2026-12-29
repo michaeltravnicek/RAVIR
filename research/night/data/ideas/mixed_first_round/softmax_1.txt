@@ -1,0 +1,6 @@
+mixed_softmax seed 1: error 0.0439, plain CNN 0.0673, picture without a change 0.1476
+  layer 1: erosion 0.89 (contrast 0.119, error without it 0.189), dilation 0.01 (contrast 0.002, error without it 0.044), convolution 0.09 (contrast 0.014, error without it 0.055)
+  layer 2: erosion 0.00 (contrast 0.000, error without it 0.044), dilation 0.85 (contrast 0.107, error without it 0.339), convolution 0.15 (contrast 0.014, error without it 0.091)
+  error with constant weights: both layers 0.0507, only layer 1 0.0483, only layer 2 0.0458
+  white noise: error 0.0433, plain CNN 0.0777, weights [[0.9900000095367432, 0.0, 0.009999999776482582], [0.0, 0.7300000190734863, 0.27000001072883606]]
+  black noise: error 0.0444, plain CNN 0.0549, weights [[0.800000011920929, 0.029999999329447746, 0.17000000178813934], [0.0, 0.9700000286102295, 0.029999999329447746]]

@@ -1,0 +1,21 @@
+{
+  "variant": "local_morph",
+  "seed": 2,
+  "epochs": 100,
+  "weight1": 0.1997,
+  "weight2": 0.2228,
+  "parameters": 37416,
+  "validation": {
+    "plain": 0.5484,
+    "voted": 0.5702,
+    "swapped": 0.2378,
+    "vessels": 0.7541
+  },
+  "training": {
+    "plain": 0.591,
+    "voted": 0.5926,
+    "swapped": 0.2381,
+    "vessels": 0.7805
+  },
+  "seconds": 278
+}

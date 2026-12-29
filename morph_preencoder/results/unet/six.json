@@ -1,0 +1,38 @@
+{
+ "9_morph_unet": {
+  "dice": 0.679,
+  "thin_found": 0.5090225807496679,
+  "thin_right_class": 0.789714867617108,
+  "false_share": 0.14784952204201057
+ },
+ "9_morph_unet_fold1_seed1": {
+  "dice": 0.7112,
+  "thin_found": 0.5461496096154469,
+  "thin_right_class": 0.7993830822161585,
+  "false_share": 0.14053897044159852
+ },
+ "9_morph_unet_fold1_seed2": {
+  "dice": 0.7311,
+  "thin_found": 0.5335147568600771,
+  "thin_right_class": 0.8221399076997814,
+  "false_share": 0.1476616292208534
+ },
+ "9_conv_unet_fold1_seed42": {
+  "dice": 0.7145,
+  "thin_found": 0.5989244176628762,
+  "thin_right_class": 0.7570184453940607,
+  "false_share": 0.15582164231932558
+ },
+ "9_conv_unet_fold1_seed1": {
+  "dice": 0.6784,
+  "thin_found": 0.5806200796967635,
+  "thin_right_class": 0.7145965852025443,
+  "false_share": 0.1751055598106797
+ },
+ "9_conv_unet_fold1_seed2": {
+  "dice": 0.7203,
+  "thin_found": 0.6015161823306444,
+  "thin_right_class": 0.7968977217644208,
+  "false_share": 0.1721707196570357
+ }
+}

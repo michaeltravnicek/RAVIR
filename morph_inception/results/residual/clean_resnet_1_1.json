@@ -1,0 +1,1 @@
+{"task": "clean", "kind": "resnet", "blocks": 1, "seed": 1, "error": 0.1044577807188034, "parameters": 281, "inside": ["0.06/0.94 + 0.56/0.44, s -0.55"]}

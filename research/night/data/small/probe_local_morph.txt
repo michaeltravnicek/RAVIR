@@ -1,0 +1,1 @@
+RESULT {"variant": "local_morph", "seed": 100, "epochs": 3, "weight1": 0.2592, "parameters": 37416, "validation": {"plain": 0.1141, "voted": 0.1132, "swapped": 0.389, "vessels": 0.2099}, "training": {"plain": 0.1308, "voted": 0.1325, "swapped": 0.285, "vessels": 0.2007}, "seconds": 6}

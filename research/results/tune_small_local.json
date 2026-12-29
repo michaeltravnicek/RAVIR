@@ -1,0 +1,19 @@
+{
+  "variant": "local",
+  "seed": 100,
+  "epochs": 150,
+  "parameters": 37395,
+  "validation": {
+    "plain": 0.5445,
+    "voted": 0.5756,
+    "swapped": 0.2453,
+    "vessels": 0.758
+  },
+  "training": {
+    "plain": 0.5764,
+    "voted": 0.5804,
+    "swapped": 0.2685,
+    "vessels": 0.8003
+  },
+  "seconds": 229
+}

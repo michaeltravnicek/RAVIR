@@ -1,0 +1,1 @@
+{"task": "clean", "kind": "conv_wide", "blocks": 4, "seed": 2, "error": 0.025644496083259583, "train_error": 0.0197804793715477, "pictures": 16, "parameters": 2452, "inside": []}

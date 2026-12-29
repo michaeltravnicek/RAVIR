@@ -1,0 +1,331 @@
+{
+ "networks": {
+  "none0 42": {
+   "plain": 0.8068,
+   "voted": 0.8071,
+   "swapped": 0.0512,
+   "vessels": 0.851,
+   "dice": 0.8068,
+   "thin_found": 0.7277999157676482,
+   "thin_right_class": 0.8900511907411529,
+   "false_share": 0.1600024183248566,
+   "with_ours": 0.8186
+  },
+  "none0 1": {
+   "plain": 0.807,
+   "voted": 0.806,
+   "swapped": 0.0525,
+   "vessels": 0.8511,
+   "dice": 0.807,
+   "thin_found": 0.7266984157838469,
+   "thin_right_class": 0.8899291159555972,
+   "false_share": 0.159057086055098,
+   "with_ours": 0.815
+  },
+  "none0 2": {
+   "plain": 0.8076,
+   "voted": 0.8085,
+   "swapped": 0.0495,
+   "vessels": 0.8511,
+   "dice": 0.8076,
+   "thin_found": 0.7231023423073185,
+   "thin_right_class": 0.8922939068100358,
+   "false_share": 0.15563370332611676,
+   "with_ours": 0.8126
+  },
+  "morph4 42": {
+   "plain": 0.8057,
+   "voted": 0.8049,
+   "swapped": 0.0541,
+   "vessels": 0.8513,
+   "dice": 0.8057,
+   "thin_found": 0.7297113422101273,
+   "thin_right_class": 0.8872757947078672,
+   "false_share": 0.15920682244687936,
+   "with_ours": 0.8208
+  },
+  "morph4 1": {
+   "plain": 0.8091,
+   "voted": 0.8066,
+   "swapped": 0.0521,
+   "vessels": 0.8514,
+   "dice": 0.8091,
+   "thin_found": 0.7266660187254997,
+   "thin_right_class": 0.8947837717342845,
+   "false_share": 0.15847706811361362,
+   "with_ours": 0.8165
+  },
+  "morph4 2": {
+   "plain": 0.8077,
+   "voted": 0.808,
+   "swapped": 0.0506,
+   "vessels": 0.8516,
+   "dice": 0.8077,
+   "thin_found": 0.7232319305407069,
+   "thin_right_class": 0.8914621035656692,
+   "false_share": 0.15576164799377656,
+   "with_ours": 0.813
+  },
+  "conv4 42": {
+   "plain": 0.8073,
+   "voted": 0.8056,
+   "swapped": 0.0531,
+   "vessels": 0.8512,
+   "dice": 0.8073,
+   "thin_found": 0.7286746363430201,
+   "thin_right_class": 0.8932064734127689,
+   "false_share": 0.15886434566554555,
+   "with_ours": 0.8208
+  },
+  "conv4 1": {
+   "plain": 0.8067,
+   "voted": 0.8045,
+   "swapped": 0.0541,
+   "vessels": 0.851,
+   "dice": 0.8067,
+   "thin_found": 0.7303268863187222,
+   "thin_right_class": 0.8868828461163111,
+   "false_share": 0.15972820908389673,
+   "with_ours": 0.8156
+  },
+  "conv4 2": {
+   "plain": 0.8081,
+   "voted": 0.8061,
+   "swapped": 0.0528,
+   "vessels": 0.8516,
+   "dice": 0.8081,
+   "thin_found": 0.7249489746331033,
+   "thin_right_class": 0.8926129507976941,
+   "false_share": 0.15525370410668132,
+   "with_ours": 0.8128
+  },
+  "morph4+aux 42": {
+   "plain": 0.8055,
+   "voted": 0.8071,
+   "swapped": 0.0514,
+   "vessels": 0.8513,
+   "dice": 0.8055,
+   "thin_found": 0.7267308128421939,
+   "thin_right_class": 0.8892207560627675,
+   "false_share": 0.1590708659629149,
+   "with_ours": 0.8213
+  },
+  "morph4+aux 1": {
+   "plain": 0.8083,
+   "voted": 0.8062,
+   "swapped": 0.0523,
+   "vessels": 0.8511,
+   "dice": 0.8083,
+   "thin_found": 0.7245602099329381,
+   "thin_right_class": 0.8940755644980997,
+   "false_share": 0.15839357368792337,
+   "with_ours": 0.815
+  },
+  "morph4+aux 2": {
+   "plain": 0.8079,
+   "voted": 0.8081,
+   "swapped": 0.0506,
+   "vessels": 0.8517,
+   "dice": 0.8079,
+   "thin_found": 0.7241066511160786,
+   "thin_right_class": 0.8919958838530715,
+   "false_share": 0.15513713273471383,
+   "with_ours": 0.8089
+  },
+  "conv4+aux 42": {
+   "plain": 0.8065,
+   "voted": 0.8066,
+   "swapped": 0.0516,
+   "vessels": 0.8507,
+   "dice": 0.8065,
+   "thin_found": 0.7291281951598795,
+   "thin_right_class": 0.8914511685772682,
+   "false_share": 0.1604686473134362,
+   "with_ours": 0.8208
+  },
+  "conv4+aux 1": {
+   "plain": 0.8048,
+   "voted": 0.8024,
+   "swapped": 0.0564,
+   "vessels": 0.8508,
+   "dice": 0.8048,
+   "thin_found": 0.7301325039686396,
+   "thin_right_class": 0.8832142698673293,
+   "false_share": 0.15984296342242915,
+   "with_ours": 0.8146
+  },
+  "conv4+aux 2": {
+   "plain": 0.8077,
+   "voted": 0.8073,
+   "swapped": 0.0506,
+   "vessels": 0.8509,
+   "dice": 0.8077,
+   "thin_found": 0.7289986069264911,
+   "thin_right_class": 0.8928984090303084,
+   "false_share": 0.1587254645480017,
+   "with_ours": 0.8123
+  }
+ },
+ "map": {
+  "morph4 42": {
+   "gain": 0.1273706659196073,
+   "contrast share": 0.895091320762514,
+   "rest / contrast of x": 0.0430879872165027,
+   "rest thin / elsewhere": 1.3775371577162097,
+   "elements moved": 0.12776744179427624
+  },
+  "morph4 1": {
+   "gain": 0.13789878480729834,
+   "contrast share": 0.8230093007792837,
+   "rest / contrast of x": 0.0632375400321961,
+   "rest thin / elsewhere": 1.474635557419405,
+   "elements moved": 0.1446392647922039
+  },
+  "morph4 2": {
+   "gain": 0.179653582872372,
+   "contrast share": 0.8703916191057085,
+   "rest / contrast of x": 0.0680106903472102,
+   "rest thin / elsewhere": 1.633871274910588,
+   "elements moved": 0.12724735587835312
+  },
+  "conv4 42": {
+   "gain": 0.12786014756298503,
+   "contrast share": 0.8683117332432737,
+   "rest / contrast of x": 0.049317596416383516,
+   "rest thin / elsewhere": 1.332010142090339,
+   "elements moved": 0.080470054410398
+  },
+  "conv4 1": {
+   "gain": 0.1532066220322788,
+   "contrast share": 0.908078496780126,
+   "rest / contrast of x": 0.04826842711179111,
+   "rest thin / elsewhere": 1.3889699466012206,
+   "elements moved": 0.09391762781888247
+  },
+  "conv4 2": {
+   "gain": 0.1581748732783173,
+   "contrast share": 0.8999029229519424,
+   "rest / contrast of x": 0.0523422911335788,
+   "rest thin / elsewhere": 1.3085306245845945,
+   "elements moved": 0.08508724719285965
+  },
+  "morph4+aux 42": {
+   "gain": 0.1103985912328831,
+   "contrast share": 0.8751852515777124,
+   "rest / contrast of x": 0.04131232575725793,
+   "rest thin / elsewhere": 1.6824043448117836,
+   "AUC map": 0.9479387432853442,
+   "AUC dark picture": 0.7471381568848079,
+   "Dice of the map": 0.6324786932001879,
+   "thin in the map": 0.7141948291251459,
+   "elements moved": 0.22474807500839233,
+   "s": -0.013134965673089027
+  },
+  "morph4+aux 1": {
+   "gain": 0.16530417519708238,
+   "contrast share": 0.9203636458899791,
+   "rest / contrast of x": 0.04819110623419787,
+   "rest thin / elsewhere": 1.6213780378359437,
+   "AUC map": 0.9446007916133163,
+   "AUC dark picture": 0.7471381568848079,
+   "Dice of the map": 0.5893343920609118,
+   "thin in the map": 0.7511184657683082,
+   "elements moved": 0.21947080083191395,
+   "s": -0.022447705268859863
+  },
+  "morph4+aux 2": {
+   "gain": 0.11326768059537695,
+   "contrast share": 0.9002453099809364,
+   "rest / contrast of x": 0.03743357547522505,
+   "rest thin / elsewhere": 2.0564846060835693,
+   "AUC map": 0.9475642024233492,
+   "AUC dark picture": 0.7471381568848079,
+   "Dice of the map": 0.667513352816678,
+   "thin in the map": 0.629189297939885,
+   "elements moved": 0.20639685727655888,
+   "s": -0.015596404671669006
+  },
+  "conv4+aux 42": {
+   "gain": 0.0645710135230907,
+   "contrast share": 0.7456709596710358,
+   "rest / contrast of x": 0.037739730541627804,
+   "rest thin / elsewhere": 1.7336959483243939,
+   "AUC map": 0.9362353440226261,
+   "AUC dark picture": 0.7471381568848079,
+   "Dice of the map": 0.5323330307153249,
+   "thin in the map": 0.8156617198418137,
+   "elements moved": 0.13098317198455334,
+   "s": -0.008132245391607285
+  },
+  "conv4+aux 1": {
+   "gain": 0.09501106276648831,
+   "contrast share": 0.7982503573936929,
+   "rest / contrast of x": 0.04777797741114076,
+   "rest thin / elsewhere": 1.9971538953521564,
+   "AUC map": 0.9411135184383906,
+   "AUC dark picture": 0.7471381568848079,
+   "Dice of the map": 0.5593616603882499,
+   "thin in the map": 0.7988839819718507,
+   "elements moved": 0.1306815268471837,
+   "s": -0.027974113821983337
+  },
+  "conv4+aux 2": {
+   "gain": 0.12379799607166826,
+   "contrast share": 0.8734317897456321,
+   "rest / contrast of x": 0.04667773969581004,
+   "rest thin / elsewhere": 1.3898311998692077,
+   "AUC map": 0.9350125886086077,
+   "AUC dark picture": 0.7471381568848079,
+   "Dice of the map": 0.6452240597046557,
+   "thin in the map": 0.6175664250833683,
+   "elements moved": 0.11287491116672754,
+   "s": -0.012825194746255875
+  }
+ },
+ "without": {
+  "morph4+aux": {
+   "full": {
+    "dice": 0.8056,
+    "thin_found": 0.7265688275504584,
+    "thin_right_class": 0.8893298256565747,
+    "false_share": 0.15907783379509774
+   },
+   "without the map": {
+    "dice": 0.806,
+    "thin_found": 0.7234911070074838,
+    "thin_right_class": 0.8900232849722371,
+    "false_share": 0.15732283703895078,
+    "changed": 0.0062824096312630254
+   },
+   "without the pre-encoder": {
+    "dice": 0.8055,
+    "thin_found": 0.7184695629636829,
+    "thin_right_class": 0.886413852189205,
+    "false_share": 0.15692349855736656,
+    "changed": 0.02707331730769231
+   }
+  },
+  "conv4+aux": {
+   "full": {
+    "dice": 0.8066,
+    "thin_found": 0.7290957981015324,
+    "thin_right_class": 0.8914907798267052,
+    "false_share": 0.16045503300953273
+   },
+   "without the map": {
+    "dice": 0.8067,
+    "thin_found": 0.7270223863673179,
+    "thin_right_class": 0.89131500378771,
+    "false_share": 0.1594840311579776,
+    "changed": 0.0034958039027668192
+   },
+   "without the pre-encoder": {
+    "dice": 0.8061,
+    "thin_found": 0.7177892247383938,
+    "thin_right_class": 0.8882921104892579,
+    "false_share": 0.1537824406405301,
+    "changed": 0.024924969027365122
+   }
+  }
+ }
+}

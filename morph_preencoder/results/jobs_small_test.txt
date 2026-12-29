@@ -1,0 +1,9 @@
+conv4 42
+morph4 42
+conv4 1
+morph4 1
+conv4 2
+morph4 2
+none0 42
+none0 1
+none0 2

@@ -20,7 +20,7 @@ from albumentations.pytorch import ToTensorV2
 from algo.ffd_augment import ffd_field
 from dataset import NUM_CLASSES, SampleDataset, vessel_channels
 from evaluation import mean_dice
-from losses import SegmentationLoss
+from losses import SKELETON_ITERATIONS, SegmentationLoss
 from network import DResUnet
 from results import CV_RESULTS
 from torch import Tensor, nn
@@ -36,9 +36,13 @@ SEED = 42  # decoder initialisation, order of images, augmentation
 
 @dataclasses.dataclass
 class TrainingConfig:
-    encoder: str = "resnet34"  # any torchvision ResNet
+    # any torchvision ResNet, or a whole other network: "sloctolyzer" from slo_network.py, "morph_unet" and "conv_unet"
+    # from morph_network.py, "tree_net" and "pixel_net" from tree_network.py
+    encoder: str = "resnet34"
     image_size: int = 512  # images are resized to image_size x image_size, RAVIR has 768
     crop_size: int = 0  # training on random crops crop_size x crop_size of these images, 0 = on whole images
+    crops_per_image: int = 1  # only with crop_size: random crops of every image in one epoch
+    thin_crops: float = 0.0  # only with crop_size: share of the crops which are chosen where thin vessels are
     channels: str = "gray"  # network input: "gray" (3x the same) or "clahe_tophat" (original, CLAHE, black top-hat)
     augment: bool = True  # False = training on the original images only, for the baseline
     channel_dropout: float = 0.0  # only for clahe_tophat: share of training images with one random channel switched off
@@ -48,6 +52,7 @@ class TrainingConfig:
     
     epochs: int = 800
     patience: int = 40  # early stopping: epochs without improvement of val loss
+    freeze_epochs: int = 0  # the pretrained encoder does not learn in the first epochs, only the new decoder
     learning_rate: float = 1e-4
     weight_decay: float = 1e-5
     # loss = cross-entropy + dice_weight * Dice loss + cldice_weight * clDice loss, see losses.py
@@ -76,6 +81,42 @@ class FFD(A.DualTransform):
 
     def apply_to_mask(self, mask, map_x, map_y, **params):
         return cv2.remap(mask, map_x, map_y, cv2.INTER_NEAREST, borderMode=cv2.BORDER_REFLECT)
+
+
+class ThinVesselCrop(A.DualTransform):
+    """Random crop, but mostly where thin vessels (up to 5 px in the original 768 x 768 image) are: with the
+    probability `share` it takes 10 random places and chooses the one with the most of them. It needs crops up to about
+    half of the image, larger ones contain nearly the same amount of thin vessels everywhere."""
+
+    def __init__(self, size: int, share: float):
+        super().__init__(p=1)
+        self.size, self.share = size, share
+
+    @staticmethod
+    def thin_vessels(mask: np.ndarray) -> np.ndarray:
+        """1 = pixel of a vessel which disappears after an opening by a circle wider than a thin vessel. The rest is
+        enlarged a little, otherwise also the rough edges of thick vessels would remain."""
+        vessels, width = (mask > 0).astype(np.uint8), round(6 * len(mask) / 768)
+        circle = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (width, width))
+        thick = cv2.dilate(cv2.morphologyEx(vessels, cv2.MORPH_OPEN, circle), circle)
+        return vessels * (1 - thick)
+
+    def get_params_dependent_on_data(self, params, data):
+        h, w = params["shape"][:2]
+        n = 10 if self.py_random.random() < self.share else 1
+        places = [(self.py_random.randint(0, h - self.size), self.py_random.randint(0, w - self.size))
+                  for _ in range(n)]
+        if n == 1:
+            return {"place": places[0]}
+        total = cv2.integral(self.thin_vessels(data["mask"]))  # number of thin pixels in any rectangle at once
+        s = self.size
+        counts = [int(total[y + s, x + s]) - int(total[y, x + s]) - int(total[y + s, x]) + int(total[y, x])
+                  for y, x in places]
+        return {"place": places[int(np.argmax(counts))]}
+
+    def apply(self, img, place, **params):
+        y, x = place
+        return img[y:y + self.size, x:x + self.size]
 
 
 # against overfitting, new random values for every image in every epoch: small rotation and changes of scale, smooth
@@ -109,6 +150,8 @@ def train_transform(config: TrainingConfig) -> A.Compose:
     *prepare, to_tensor = TO_INPUT[config.channels]
     channel_dropout = A.ChannelDropout(channel_drop_range=(1, 1), fill=0, p=config.channel_dropout)
     crop = [A.RandomCrop(config.crop_size, config.crop_size)] if config.crop_size else []
+    if config.thin_crops:
+        crop = [ThinVesselCrop(config.crop_size, config.thin_crops)]
     return A.Compose([*(AUGMENT if config.augment else []), *prepare, channel_dropout, *crop, to_tensor])
 
 
@@ -148,25 +191,47 @@ def seed_worker(_worker_id: int) -> None:
     All augmentations share one generator. Not set_random_seed(): it gives each of them its own generator with the same
     seed, so they all draw the same numbers, e.g. the horizontal and vertical flip would always come together."""
     dataset = get_worker_info().dataset
-    dataset = dataset.dataset if isinstance(dataset, Subset) else dataset
+    while isinstance(dataset, Subset):
+        dataset = dataset.dataset
     seed = torch.initial_seed() % 2**32
     dataset.transform.set_random_state(np.random.default_rng(seed), random.Random(seed))
 
 
 def make_loader(dataset: SampleDataset | Subset, config: TrainingConfig, shuffle: bool) -> DataLoader:
-    return DataLoader(dataset, batch_size=config.batch_size, shuffle=shuffle, num_workers=1, worker_init_fn=seed_worker)
+    """`shuffle` = training data. With crop_size every image is there crops_per_image times, each time with another
+    augmentation and crop; validation is on whole images, which are much larger than the crops, so one by one."""
+    batch_size, workers = config.batch_size, 1
+    if config.crop_size and shuffle:
+        dataset, workers = Subset(dataset, list(range(len(dataset))) * config.crops_per_image), 4
+    elif config.crop_size:
+        batch_size = 1
+    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle, num_workers=workers, worker_init_fn=seed_worker)
 
 
 def make_network(config: TrainingConfig, pretrained: bool = True) -> nn.Module:
     """The network of this config; pretrained=False when trained weights are loaded into it afterwards."""
+    if config.encoder == "sloctolyzer":
+        from slo_network import SLOUnet  # only here, the other experiments do not need its library
+        return SLOUnet(pretrained=pretrained)
+    if config.encoder in ("morph_unet", "conv_unet"):
+        from morph_network import MorphUNet
+        return MorphUNet(morphological=config.encoder == "morph_unet")
+    if config.encoder in ("tree_net", "pixel_net"):
+        from tree_network import TreeNet
+        return TreeNet(use_tree=config.encoder == "tree_net")
     return DResUnet(getattr(torchvision.models, config.encoder), pretrained=pretrained, out_channels=NUM_CLASSES)
 
 
 def build_model(config: TrainingConfig, device: torch.device) -> tuple[nn.Module, Optimizer, nn.Module]:
     """New network (pretrained encoder, random decoder) with its optimizer and loss."""
     net = make_network(config).to(device)
-    optimizer = torch.optim.AdamW(net.parameters(), lr=config.learning_rate, weight_decay=config.weight_decay)
-    return net, optimizer, SegmentationLoss(config.dice_weight, config.cldice_weight)
+    parameters = net.parameters()
+    if config.encoder == "morph_unet":
+        from morph_network import parameter_groups
+        parameters = parameter_groups(net, config.learning_rate)
+    optimizer = torch.optim.AdamW(parameters, lr=config.learning_rate, weight_decay=config.weight_decay)
+    iterations = max(SKELETON_ITERATIONS, round(SKELETON_ITERATIONS * config.image_size / 768))  # enlarged images
+    return net, optimizer, SegmentationLoss(config.dice_weight, config.cldice_weight, iterations)
 
 
 class BestModel_Callback:
@@ -277,6 +342,7 @@ def fit(
     early_stopping = EarlyStopping_Callback(patience=config.patience)
 
     for epoch in range(config.epochs):
+        net.freeze_encoder(epoch < config.freeze_epochs)
         train_loss = train(net, train_dataloader, loss, optimizer, device, config.accumulation_steps)
         val_loss, val_dice = validate(net, val_dataloader, loss, device)
 

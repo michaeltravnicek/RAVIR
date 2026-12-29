@@ -1,0 +1,1 @@
+both plain_large seed 4: error 0.0678 (white 0.0780, black 0.0568), with constant weights nan, 11425 parameters

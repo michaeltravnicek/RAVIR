@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/home/michael/RAVIR/morph_inception/vessels.py", line 123, in <module>
+    output = network(test).sigmoid().cpu()
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/michael/RAVIR/morph_inception/network.py", line 86, in forward
+    return self.layers(x)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/container.py", line 253, in forward
+    input = module(input)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/conv.py", line 553, in forward
+    return self._conv_forward(input, self.weight, self.bias)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/conv.py", line 537, in _conv_forward
+    F.pad(
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/functional.py", line 5430, in pad
+    return torch._C._nn.pad(input, pad, mode, value)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 506.00 MiB. GPU 0 has a total capacity of 7.63 GiB of which 527.62 MiB is free. Process 130792 has 5.25 GiB memory in use. Including non-PyTorch memory, this process has 696.00 MiB memory in use. Process 134107 has 236.00 MiB memory in use. Process 134266 has 234.00 MiB memory in use. Of the allocated memory 514.43 MiB is allocated by PyTorch, and 19.57 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/home/michael/RAVIR/research/small_spreading.py", line 106, in <module>
+    main()
+  File "/home/michael/RAVIR/research/small_spreading.py", line 81, in main
+    loss = loss_function(net(images.cuda()).float(), target.cuda())
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/michael/.local/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/michael/RAVIR/losses.py", line 61, in forward
+    skel_pred = soft_skeleton(prob, self.iterations)
+  File "/home/michael/RAVIR/losses.py", line 29, in soft_skeleton
+    skeleton = skeleton + F.relu(delta - skeleton * delta)
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 7.63 GiB of which 50.06 MiB is free. Process 175326 has 1.73 GiB memory in use. Process 175507 has 2.04 GiB memory in use. Process 175506 has 1.82 GiB memory in use. Including non-PyTorch memory, this process has 1.25 GiB memory in use. Of the allocated memory 1.01 GiB is allocated by PyTorch, and 85.05 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)

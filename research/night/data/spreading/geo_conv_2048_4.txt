@@ -1,0 +1,1 @@
+{"variant": "geo_conv", "pictures": 2048, "seed": 4, "dice": 0.7322500646114349, "swapped": 0.2587903334964547, "vessels": 0.9887629747390747, "train_dice": 0.7539578080177307, "parameters": 8053, "seconds": 37}

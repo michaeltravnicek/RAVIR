@@ -19,11 +19,11 @@ def soft_dilate(x: Tensor) -> Tensor:
     return F.max_pool2d(x, 3, 1, 1)
 
 
-def soft_skeleton(x: Tensor) -> Tensor:
+def soft_skeleton(x: Tensor, iterations: int = SKELETON_ITERATIONS) -> Tensor:
     """Differentiable skeleton (centre lines) of probability maps [B, C, H, W], every channel separately.
     Each iteration erodes by 1 px and keeps what an opening would remove."""
     skeleton = F.relu(x - soft_dilate(soft_erode(x)))
-    for _ in range(SKELETON_ITERATIONS):
+    for _ in range(iterations):
         x = soft_erode(x)
         delta = F.relu(x - soft_dilate(soft_erode(x)))
         skeleton = skeleton + F.relu(delta - skeleton * delta)
@@ -40,10 +40,11 @@ class SegmentationLoss(nn.Module):
     the GT skeleton uncovered, so the loss grows even though only a few pixels are missing.
     """
 
-    def __init__(self, dice_weight: float, cldice_weight: float):
+    def __init__(self, dice_weight: float, cldice_weight: float, iterations: int = SKELETON_ITERATIONS):
         super().__init__()
         self.dice_weight = dice_weight
         self.cldice_weight = cldice_weight
+        self.iterations = iterations
 
     def forward(self, logits: Tensor, target: Tensor) -> Tensor:
         """logits [B, C, H, W], target [B, H, W] with class indices."""
@@ -57,8 +58,8 @@ class SegmentationLoss(nn.Module):
             dice = (2 * (prob * onehot).sum(dims) + eps) / (prob.sum(dims) + onehot.sum(dims) + eps)
             loss = loss + self.dice_weight * (1 - dice.mean())
         if self.cldice_weight:
-            skel_pred = soft_skeleton(prob)
-            skel_true = soft_skeleton(onehot)
+            skel_pred = soft_skeleton(prob, self.iterations)
+            skel_true = soft_skeleton(onehot, self.iterations)
             precision = ((skel_pred * onehot).sum(dims) + eps) / (skel_pred.sum(dims) + eps)
             sensitivity = ((skel_true * prob).sum(dims) + eps) / (skel_true.sum(dims) + eps)
             cldice = 2 * precision * sensitivity / (precision + sensitivity)

@@ -1,0 +1,1 @@
+{"arm": "morph", "frozen": 0, "pictures": 16, "seed": 100, "lr": 0.02, "block_lr": 0.01, "steps": 1500, "loss": 0.001372218132019043, "dice": 0.8615188475520729, "bright": 0.8647436296803938, "dark": 0.858294065423752, "parameters": 260, "seconds": 50.4, "gb": 0.83}

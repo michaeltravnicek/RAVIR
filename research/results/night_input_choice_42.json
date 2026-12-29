@@ -1,0 +1,42 @@
+{
+  "args": {
+    "arm": "input_choice",
+    "loss": "usual",
+    "name": "night_input_choice_42",
+    "folds": [
+      1,
+      2
+    ],
+    "epochs": 30,
+    "lr": 2e-05,
+    "new_lr": 0.001,
+    "seed": 42,
+    "save": false
+  },
+  "alone": {
+    "plain": 0.789,
+    "voted": 0.7879,
+    "swapped": 0.0728,
+    "vessels": 0.8534
+  },
+  "with_ours": {
+    "plain": 0.7926,
+    "voted": 0.7904,
+    "swapped": 0.0715,
+    "vessels": 0.8545
+  },
+  "reference_alone": {
+    "plain": 0.7918,
+    "voted": 0.7906,
+    "swapped": 0.0713,
+    "vessels": 0.8552
+  },
+  "reference_with_ours": {
+    "plain": 0.7952,
+    "voted": 0.7946,
+    "swapped": 0.0681,
+    "vessels": 0.8562
+  },
+  "minutes": 7.7,
+  "gb": 5.33
+}

@@ -1,0 +1,1 @@
+RESULT {"variant": "unet", "seed": 100, "epochs": 3, "parameters": 40099, "validation": {"plain": 0.1615, "voted": 0.1561, "swapped": 0.563, "vessels": 0.3463}, "training": {"plain": 0.1549, "voted": 0.1278, "swapped": 0.6681, "vessels": 0.4275}, "seconds": 4}

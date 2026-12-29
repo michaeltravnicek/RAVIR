@@ -1,0 +1,4 @@
+opening seed 0: error 0.0023, plain CNN 0.0468, picture without a change 0.1372
+  layer 1: erosion 1.00 (contrast 0.169, error without it 0.383), dilation 0.00 (contrast 0.000, error without it 0.002), convolution 0.00 (contrast 0.001, error without it 0.005)
+  layer 2: erosion 0.02 (contrast 0.004, error without it 0.017), dilation 0.99 (contrast 0.144, error without it 0.403), convolution 0.04 (contrast 0.003, error without it 0.009)
+  error with constant weights: both layers 0.0022, only layer 1 0.0026, only layer 2 0.0028

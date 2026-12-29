@@ -1,0 +1,1 @@
+{"arm": "morph8+paste", "frozen": 0, "pictures": 16, "seed": 100, "lr": 0.03, "block_lr": 0.002, "steps": 1500, "loss": 0.014606475830078125, "dice": 0.8999290070323688, "bright": 0.8978110468413293, "dark": 0.9020469672234083, "parameters": 32163, "seconds": 294.6, "gb": 2.05}

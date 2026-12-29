@@ -1,0 +1,1 @@
+{"variant": "geo_limited", "pictures": 16, "seed": 1, "dice": 0.8341797888278961, "swapped": 0.15343352118555625, "vessels": 0.9862337112426758, "train_dice": 0.9110414385795593, "parameters": 8053, "seconds": 72}

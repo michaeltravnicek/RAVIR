@@ -61,12 +61,18 @@ def label_segments(vessels: np.ndarray) -> np.ndarray:
     return np.where(vessels, pieces[tuple(nearest)], 0)
 
 
-def vote_segments(prob: np.ndarray) -> np.ndarray:
+def vote_segments(prob: np.ndarray, power: int = 1) -> np.ndarray:
     """Probabilities [3, H, W] (background, artery, vein) -> class map [H, W] in which every segment has one class,
-    the one with the higher sum of probabilities. Which pixels are vessels does not change, only artery / vein."""
+    the one with the higher sum of probabilities. Which pixels are vessels does not change, only artery / vein.
+    `power` > 1: a pixel votes with (difference of the probabilities) ^ power, so the certain pixels decide."""
     segments = label_segments(prob.argmax(axis=0) > 0)
-    artery = np.bincount(segments.ravel(), prob[1].ravel())
-    vein = np.bincount(segments.ravel(), prob[2].ravel())
+    if power == 1:
+        artery = np.bincount(segments.ravel(), prob[1].ravel())
+        vein = np.bincount(segments.ravel(), prob[2].ravel())
+    else:
+        difference = prob[2] - prob[1]
+        artery = 0
+        vein = np.bincount(segments.ravel(), (np.sign(difference) * np.abs(difference) ** power).ravel())
     return np.where(segments > 0, np.where(vein > artery, 2, 1)[segments], 0)
 
 

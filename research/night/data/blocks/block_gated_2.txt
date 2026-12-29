@@ -1,0 +1,1 @@
+both block_gated seed 2: error 0.0201 (white 0.0190, black 0.0211), with constant weights nan, 11417 parameters

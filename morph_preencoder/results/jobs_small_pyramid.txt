@@ -1,0 +1,6 @@
+morph4+pyramid 42
+conv4+pyramid 42
+morph4+pyramid 1
+conv4+pyramid 1
+morph4+pyramid 2
+conv4+pyramid 2

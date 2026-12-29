@@ -1,0 +1,1 @@
+{"arm": "fixed", "frozen": 1, "pictures": 2048, "seed": 101, "lr": 0.05, "block_lr": 0.003, "steps": 1500, "loss": 0.09429627656936646, "dice": 0.9255166676731545, "bright": 0.9315598548972188, "dark": 0.9194734804490902, "parameters": 21, "seconds": 38.3, "gb": 1.0}

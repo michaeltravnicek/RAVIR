@@ -1,0 +1,1 @@
+{"kind": "cnn", "seed": 2, "lr": 0.001, "pictures": 1024, "error": 0.005340328440070152, "unchanged": 0.015187044627964497, "parameters": 13649}

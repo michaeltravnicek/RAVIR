@@ -1,0 +1,42 @@
+{
+  "args": {
+    "arm": "marker_morph",
+    "loss": "usual",
+    "name": "night_marker_morph_42",
+    "folds": [
+      1,
+      2
+    ],
+    "epochs": 30,
+    "lr": 2e-05,
+    "new_lr": 0.001,
+    "seed": 42,
+    "save": true
+  },
+  "alone": {
+    "plain": 0.7907,
+    "voted": 0.7913,
+    "swapped": 0.0688,
+    "vessels": 0.8533
+  },
+  "with_ours": {
+    "plain": 0.7944,
+    "voted": 0.7918,
+    "swapped": 0.0703,
+    "vessels": 0.8548
+  },
+  "reference_alone": {
+    "plain": 0.7918,
+    "voted": 0.7906,
+    "swapped": 0.0713,
+    "vessels": 0.8552
+  },
+  "reference_with_ours": {
+    "plain": 0.7952,
+    "voted": 0.7946,
+    "swapped": 0.0681,
+    "vessels": 0.8562
+  },
+  "minutes": 4.4,
+  "gb": 4.23
+}

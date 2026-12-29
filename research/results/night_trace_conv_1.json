@@ -1,0 +1,42 @@
+{
+  "args": {
+    "arm": "trace_conv",
+    "loss": "usual",
+    "name": "night_trace_conv_1",
+    "folds": [
+      1,
+      2
+    ],
+    "epochs": 30,
+    "lr": 2e-05,
+    "new_lr": 0.001,
+    "seed": 1,
+    "save": true
+  },
+  "alone": {
+    "plain": 0.789,
+    "voted": 0.7886,
+    "swapped": 0.0708,
+    "vessels": 0.8525
+  },
+  "with_ours": {
+    "plain": 0.7911,
+    "voted": 0.79,
+    "swapped": 0.071,
+    "vessels": 0.8536
+  },
+  "reference_alone": {
+    "plain": 0.7918,
+    "voted": 0.7906,
+    "swapped": 0.0713,
+    "vessels": 0.8552
+  },
+  "reference_with_ours": {
+    "plain": 0.7952,
+    "voted": 0.7946,
+    "swapped": 0.0681,
+    "vessels": 0.8562
+  },
+  "minutes": 5.0,
+  "gb": 4.25
+}

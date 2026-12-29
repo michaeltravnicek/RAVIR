@@ -1,0 +1,20 @@
+{
+ "gain": 0.15074307264295767,
+ "share of the variance": 0.9049825186737637,
+ "rest in vessels / elsewhere": 1.3666389338546696,
+ "rest in thin / elsewhere": 1.3940646138502868,
+ "rest / contrast of x": 0.048268751746703135,
+ "answers": {
+  "dice": 0.8079,
+  "thin_found": 0.7267308128421939,
+  "thin_right_class": 0.8917617689015692,
+  "false_share": 0.15739018185959983
+ },
+ "without the pre-encoder": {
+  "dice": 0.8044,
+  "thin_found": 0.7216444746816989,
+  "thin_right_class": 0.8813916947250281,
+  "false_share": 0.15488497504446103
+ },
+ "different from none0": 0.02024099826033373
+}

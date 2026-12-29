@@ -1,0 +1,42 @@
+{
+  "args": {
+    "arm": "marker_conv",
+    "loss": "usual",
+    "name": "night_marker_conv_1",
+    "folds": [
+      1,
+      2
+    ],
+    "epochs": 30,
+    "lr": 2e-05,
+    "new_lr": 0.001,
+    "seed": 1,
+    "save": true
+  },
+  "alone": {
+    "plain": 0.791,
+    "voted": 0.7911,
+    "swapped": 0.0688,
+    "vessels": 0.8533
+  },
+  "with_ours": {
+    "plain": 0.7944,
+    "voted": 0.7919,
+    "swapped": 0.0696,
+    "vessels": 0.8544
+  },
+  "reference_alone": {
+    "plain": 0.7918,
+    "voted": 0.7906,
+    "swapped": 0.0713,
+    "vessels": 0.8552
+  },
+  "reference_with_ours": {
+    "plain": 0.7952,
+    "voted": 0.7946,
+    "swapped": 0.0681,
+    "vessels": 0.8562
+  },
+  "minutes": 5.1,
+  "gb": 4.25
+}

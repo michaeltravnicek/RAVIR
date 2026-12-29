@@ -1,0 +1,1 @@
+{"variant": "local", "pictures": 2048, "seed": 1, "dice": 0.6211305856704712, "swapped": 0.3723694729082962, "vessels": 0.9911046624183655, "train_dice": 0.6268965601921082, "parameters": 8033, "seconds": 22}

@@ -16,6 +16,12 @@ tensorboard==2.22.0
 tqdm==4.66.1
 torchview==0.2.7  # picture of the network in training.py, also needs the system package graphviz (apt install graphviz)
 
+# only for encoder=sloctolyzer (slo_network.py)
+segmentation-models-pytorch==0.5.0
+
+# only for encoder=tree_net (tree_network.py)
+higra==0.6.13
+
 # report.ipynb and report_figures.py
 ipykernel==7.2.0
 ipython==8.39.0

@@ -1,0 +1,3 @@
+both gated_conv seed 0: error 0.1444 (white 0.1443, black 0.1445), with constant weights 0.1448, 1470 parameters
+  white: layer 1 [0. 0. 1.], layer 2 [0.01 0.03 0.96]
+  black: layer 1 [0. 0. 1.], layer 2 [0.01 0.03 0.96]

@@ -1,0 +1,12 @@
+opening same data True
+closing same data True
+cnn same data True
+mixed same data True
+smooth None mixed ideal 0.0 [0.0, 0.0] unchanged 0.1476
+smooth None both ideal 0.0 [0.0, 0.0] unchanged 0.1462
+  open everywhere 0.09704151004552841 close everywhere 0.14376498758792877 better of the two per picture 0.0930713415145874 open for all->black then [0.0, 0.13475026190280914] white share 0.4832191467285156
+smooth (5.0, 100.0) mixed ideal 0.00038 [0.00043, 0.00032] unchanged 0.1476
+smooth (5.0, 100.0) both ideal 0.00031 [0.00031, 0.00032] unchanged 0.1462
+  open everywhere 0.09704148024320602 close everywhere 0.14376847445964813 better of the two per picture 0.09307462722063065 open for all->black then [0.000308046379359439, 0.1347499042749405] white share 0.4832191467285156
+smooth at 1e4 = max 2.5510787963867188e-05
+softmax 270; temperature 270; gumbel 270; gumbel_balance 270; smooth 270; statistics 414; temperature_gumbel_statistics 414; smooth_statistics 414; local 270; pixel 1366; smooth_statistics_local 414; smooth_pixel 1366; plain 256; plain_wide 1378; 

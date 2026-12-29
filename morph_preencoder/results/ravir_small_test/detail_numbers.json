@@ -1,0 +1,132 @@
+{
+ "morph4_42": {
+  "voted": 0.747,
+  "plain": 0.7224,
+  "swapped": 0.0923,
+  "vessels": 0.8274,
+  "thin_usual": 0.6174,
+  "false_usual": 0.1143,
+  "threshold": 0.531,
+  "false_equal": 0.1143,
+  "thin_equal": 0.6227,
+  "minutes": 16.45,
+  "last_loss": 0.5958,
+  "nopre": 0.463,
+  "dice_pictures": [
+   0.787,
+   0.795,
+   0.771,
+   0.635
+  ],
+  "thin_pictures": [
+   0.529,
+   0.738,
+   0.684,
+   0.465
+  ]
+ },
+ "morph4_1": {
+  "voted": 0.7399,
+  "plain": 0.7236,
+  "swapped": 0.0962,
+  "vessels": 0.8263,
+  "thin_usual": 0.6122,
+  "false_usual": 0.1119,
+  "threshold": 0.518,
+  "false_equal": 0.1143,
+  "thin_equal": 0.6206,
+  "minutes": 16.3,
+  "last_loss": 0.5666,
+  "nopre": 0.5043,
+  "dice_pictures": [
+   0.779,
+   0.756,
+   0.795,
+   0.629
+  ],
+  "thin_pictures": [
+   0.522,
+   0.727,
+   0.679,
+   0.47
+  ]
+ },
+ "morph4_2": {
+  "voted": 0.7508,
+  "plain": 0.7219,
+  "swapped": 0.0794,
+  "vessels": 0.8212,
+  "thin_usual": 0.5954,
+  "false_usual": 0.102,
+  "threshold": 0.471,
+  "false_equal": 0.1143,
+  "thin_equal": 0.6175,
+  "minutes": 16.44,
+  "last_loss": 0.5553,
+  "nopre": 0.4109,
+  "dice_pictures": [
+   0.776,
+   0.838,
+   0.769,
+   0.62
+  ],
+  "thin_pictures": [
+   0.506,
+   0.704,
+   0.678,
+   0.426
+  ]
+ },
+ "morph4+skip_42": {
+  "voted": 0.7473,
+  "plain": 0.7273,
+  "swapped": 0.0896,
+  "vessels": 0.8258,
+  "thin_usual": 0.614,
+  "false_usual": 0.1119,
+  "threshold": 0.515,
+  "false_equal": 0.1143,
+  "thin_equal": 0.623,
+  "minutes": 15.64,
+  "last_loss": 0.5893,
+  "nopre": 0.3293,
+  "dice_pictures": [
+   0.769,
+   0.818,
+   0.789,
+   0.613
+  ],
+  "thin_pictures": [
+   0.541,
+   0.719,
+   0.674,
+   0.471
+  ]
+ },
+ "morph4+zoom_42": {
+  "voted": 0.6952,
+  "plain": 0.6631,
+  "swapped": 0.1462,
+  "vessels": 0.8131,
+  "thin_usual": 0.5517,
+  "false_usual": 0.0888,
+  "threshold": 0.422,
+  "false_equal": 0.1142,
+  "thin_equal": 0.6028,
+  "minutes": 16.35,
+  "last_loss": 0.6594,
+  "nopre": 0.4995,
+  "dice_pictures": [
+   0.734,
+   0.724,
+   0.807,
+   0.516
+  ],
+  "thin_pictures": [
+   0.451,
+   0.69,
+   0.64,
+   0.352
+  ]
+ }
+}

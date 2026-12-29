@@ -1,0 +1,1 @@
+{"variant": "conv_marker", "pictures": 2048, "seed": 1, "dice": 0.4026823788881302, "swapped": 0.488159082186239, "vessels": 0.9935790300369263, "train_dice": 0.4045618176460266, "parameters": 8054, "seconds": 62}

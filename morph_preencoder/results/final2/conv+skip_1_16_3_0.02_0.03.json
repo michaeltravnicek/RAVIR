@@ -1,0 +1,1 @@
+{"arm": "conv+skip", "frozen": 1, "pictures": 16, "seed": 3, "lr": 0.02, "block_lr": 0.03, "steps": 1500, "loss": 6.133317947387695e-05, "dice": 0.8331225174961518, "bright": 0.8469104193336872, "dark": 0.8193346156586165, "parameters": 660, "seconds": 82.6, "gb": 0.57}

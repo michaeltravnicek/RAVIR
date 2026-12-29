@@ -3181,5 +3181,31 @@
       "mean": 0.8218278486570079,
       "std": 0.007620787768131581
     }
+  },
+  "final": {
+    "date": "2026-12-24T22:54:05",
+    "git_commit": "b587efd",
+    "uncommitted_code": true,
+    "epochs": 235,
+    "images": [
+      "IR_Case_017",
+      "IR_Case_019",
+      "IR_Case_021",
+      "IR_Case_022",
+      "IR_Case_023",
+      "IR_Case_035",
+      "IR_Case_036",
+      "IR_Case_038",
+      "IR_Case_040",
+      "IR_Case_041",
+      "IR_Case_043",
+      "IR_Case_044",
+      "IR_Case_049",
+      "IR_Case_051",
+      "IR_Case_052",
+      "IR_Case_053",
+      "IR_Case_056",
+      "IR_Case_058"
+    ]
   }
 }

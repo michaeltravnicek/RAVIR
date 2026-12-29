@@ -7,6 +7,16 @@
 #   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r50 --set encoder=resnet50 epochs=300
 #   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/r34 --final             # all images, epochs = median best epoch
 #   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/tuned --init cv_runs/r34    # continue from the models of r34
+# Two phases, random crops in the full resolution and then whole images:
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/5a_crops256 \
+#       --set image_size=768 crop_size=256 crops_per_image=9 batch_size=6 freeze_epochs=10
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/5b_whole768 --init cv_runs/5a_crops256 \
+#       --set image_size=768 batch_size=1 accumulation_steps=2 learning_rate=5e-5
+# Enlarged images and crops mostly where thin vessels are, only the first fold:
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/8_slo_zoom --folds 1 --set encoder=sloctolyzer image_size=1152 \
+#       crop_size=640 crops_per_image=3 thin_crops=0.8 batch_size=1 accumulation_steps=2 learning_rate=5e-5
+# Without cross-validation, straight on all images for a fixed number of epochs (also with --init):
+#   python cv.py "RAVIR Dataset/train_cv" --out cv_runs/all --no-cv --set epochs=300
 #   python inference.py "RAVIR Dataset/own_test" cv_runs/r34/final_model.pt     # once, at the very end
 #   tensorboard --logdir cv_runs                                                # losses, http://localhost:6006
 # Results: cv_runs/<experiment>/cv_results.json and the table of all experiments cv_runs/experiments.csv, see results.py
@@ -48,6 +58,10 @@ def config_with(changes: list[str]) -> TrainingConfig:
     config = TrainingConfig(**values)
     if config.channels not in TO_INPUT:
         raise SystemExit(f"channels={config.channels}: use one of {list(TO_INPUT)}")
+    if not 0 <= config.thin_crops <= 1 or (config.thin_crops and not config.crop_size):
+        raise SystemExit("thin_crops: use 0 to 1 and only with crop_size")
+    if config.encoder == "sloctolyzer" and config.channels != "gray":
+        raise SystemExit("encoder=sloctolyzer needs channels=gray")
     if not 0 <= config.channel_dropout <= 1 or (config.channel_dropout > 0 and config.channels == "gray"):
         raise SystemExit("channel_dropout: use 0 to 1 and only with channels=clahe_tophat, gray has 3 equal channels")
     if config.crop_size % 32 or not 0 <= config.crop_size <= config.image_size:
@@ -142,14 +156,36 @@ def cross_validation(dataset_path: Path, out: Path, config: TrainingConfig, devi
 
 def final_training(dataset_path: Path, out: Path, device: torch.device) -> None:
     """All images, no validation, the config of the cross-validation and the median of its best epochs."""
-    config = load_config(out)
     data = json.loads((out / CV_RESULTS).read_text())
     if "summary" not in data:
         raise SystemExit(f"the cross-validation in {out} is not finished")
     check_split(dataset_path)
     if "init" in data and not (Path(data["init"]) / "final_model.pt").exists():
         raise SystemExit(f"first run --final for {data['init']}, this experiment continues from its final model")
-    epochs = data["summary"]["median_best_epoch"]
+    train_on_all(dataset_path, out, data, data["summary"]["median_best_epoch"], device)
+
+
+def training_without_cv(dataset_path: Path, out: Path, config: TrainingConfig, device: torch.device,
+                        init: Path | None = None) -> None:
+    """All images for config.epochs epochs, continuing from the final model of `init`. Nothing is validated, so the
+    experiment has no folds and no row in experiments.csv."""
+    if out.exists() and any(out.iterdir()):
+        raise SystemExit(f"{out} already contains an experiment, choose a new --out (or delete the folder yourself)")
+    check_split(dataset_path)
+    data = {"run": run_info(), "dataset": str(dataset_path), "config": vars(config), "folds": []}
+    if init is not None:
+        check_init(init, [], config)
+        if not (init / "final_model.pt").exists():
+            raise SystemExit(f"{init} has no final_model.pt, train it with --final or --no-cv first")
+        data["init"] = str(init)
+    out.mkdir(parents=True, exist_ok=True)
+    save_json(out / CV_RESULTS, data)
+    train_on_all(dataset_path, out, data, config.epochs, device)
+
+
+def train_on_all(dataset_path: Path, out: Path, data: dict, epochs: int, device: torch.device) -> None:
+    """Trains on all images and saves final_model.pt; `data` = content of cv_results.json in `out`."""
+    config = load_config(out)
     print(f"final training on all images, {epochs} epochs")
 
     set_seed()
@@ -159,6 +195,7 @@ def final_training(dataset_path: Path, out: Path, device: torch.device) -> None:
     if "init" in data:  # continues from the final model of the first experiment
         net.load_state_dict(torch.load(Path(data["init"]) / "final_model.pt", map_location=device))
     for epoch in range(epochs):
+        net.freeze_encoder(epoch < config.freeze_epochs)
         train_loss = train(net, loader, loss, optimizer, device, config.accumulation_steps)
         print(f"Epoch {epoch}, train loss: {train_loss:.5f}")
     torch.save(net.state_dict(), out / "final_model.pt")
@@ -176,9 +213,15 @@ if __name__ == "__main__":
     parser.add_argument("--folds", type=int, default=5, choices=range(1, 6), help="run only the first folds")
     parser.add_argument("--final", action="store_true",
                         help="after the cross-validation: train on all images with the config it was run with")
+    parser.add_argument("--no-cv", action="store_true",
+                        help="train on all images right away, the number of epochs is given by --set epochs=...")
     args = parser.parse_args()
     if args.final and (args.set or args.init or args.folds != 5):
         parser.error("--final uses the settings of the cross-validation, --set, --init and --folds have no effect")
+    if args.no_cv and (args.final or args.folds != 5):
+        parser.error("--no-cv cannot be combined with --final and --folds")
+    if args.no_cv and not any(change.startswith("epochs=") for change in args.set):
+        parser.error("--no-cv needs --set epochs=..., there is no validation to stop the training")
 
     device = get_device()
     print(f"Computing with {device}!")
@@ -187,4 +230,7 @@ if __name__ == "__main__":
     else:
         config = config_with(args.set)
         print(f"Config: {vars(config)}")
-        cross_validation(args.dataset_path, args.out, config, device, args.init, args.folds)
+        if args.no_cv:
+            training_without_cv(args.dataset_path, args.out, config, device, args.init)
+        else:
+            cross_validation(args.dataset_path, args.out, config, device, args.init, args.folds)

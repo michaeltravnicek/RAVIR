@@ -1,0 +1,10 @@
+morph4+paste 0 16 100 0.03 0.002 tune4
+conv4+paste 0 16 100 0.03 0.002 tune4
+morph4+paste 0 16 100 0.03 0.01 tune4
+conv4+paste 0 16 100 0.03 0.01 tune4
+none0+paste 0 16 101 0.03 0 tune4
+none0 0 16 101 0.03 0 tune4
+choice2+paste 0 16 100 0.03 0.002 tune4
+gated2+paste 0 16 100 0.03 0.002 tune4
+choice2+paste 0 16 100 0.03 0.01 tune4
+gated2+paste 0 16 100 0.03 0.01 tune4

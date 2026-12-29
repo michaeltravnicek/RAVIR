@@ -1,0 +1,178 @@
+{
+ "networks": {
+  "kulaté, morfologie 42": {
+   "voted": 0.6829,
+   "swapped": 0.1305,
+   "dice": 0.679,
+   "thin_found": 0.5090225807496679,
+   "thin_right_class": 0.789714867617108,
+   "false_share": 0.14784952204201057,
+   "vessel": 0.7940698809214557,
+   "best_epoch": 136,
+   "minutes": 6.7
+  },
+  "kulaté, morfologie 1": {
+   "voted": 0.7246,
+   "swapped": 0.1011,
+   "dice": 0.7112,
+   "thin_found": 0.5461496096154469,
+   "thin_right_class": 0.7993830822161585,
+   "false_share": 0.14053897044159852,
+   "vessel": 0.8046439523412571,
+   "best_epoch": 196,
+   "minutes": 9.6
+  },
+  "kulaté, morfologie 2": {
+   "voted": 0.7314,
+   "swapped": 0.1009,
+   "dice": 0.7311,
+   "thin_found": 0.5335147568600771,
+   "thin_right_class": 0.8221399076997814,
+   "false_share": 0.1476616292208534,
+   "vessel": 0.8120924620932181,
+   "best_epoch": 232,
+   "minutes": 8.6
+  },
+  "kulaté, konvoluce 42": {
+   "voted": 0.7194,
+   "swapped": 0.1262,
+   "dice": 0.7145,
+   "thin_found": 0.5989244176628762,
+   "thin_right_class": 0.7570184453940607,
+   "false_share": 0.15582164231932558,
+   "vessel": 0.8184615184174964,
+   "best_epoch": 238,
+   "minutes": 9.3
+  },
+  "kulaté, konvoluce 1": {
+   "voted": 0.6807,
+   "swapped": 0.1605,
+   "dice": 0.6784,
+   "thin_found": 0.5806200796967635,
+   "thin_right_class": 0.7145965852025443,
+   "false_share": 0.1751055598106797,
+   "vessel": 0.8115130517694661,
+   "best_epoch": 163,
+   "minutes": 6.9
+  },
+  "kulaté, konvoluce 2": {
+   "voted": 0.732,
+   "swapped": 0.1061,
+   "dice": 0.7203,
+   "thin_found": 0.6015161823306444,
+   "thin_right_class": 0.7968977217644208,
+   "false_share": 0.1721707196570357,
+   "vessel": 0.8166381295757956,
+   "best_epoch": 245,
+   "minutes": 9.4
+  },
+  "úsečky, morfologie 42": {
+   "voted": 0.7283,
+   "swapped": 0.1055,
+   "dice": 0.7214,
+   "thin_found": 0.5926393883435384,
+   "thin_right_class": 0.7943475646422129,
+   "false_share": 0.1601661345509993,
+   "vessel": 0.8143782615267295,
+   "best_epoch": 249,
+   "minutes": 10.3
+  },
+  "úsečky, morfologie 1": {
+   "voted": 0.7168,
+   "swapped": 0.1162,
+   "dice": 0.7052,
+   "thin_found": 0.5743674474357728,
+   "thin_right_class": 0.7828416718371031,
+   "false_share": 0.1624362580787399,
+   "vessel": 0.8111330955405106,
+   "best_epoch": 185,
+   "minutes": 7.8
+  },
+  "úsečky, morfologie 2": {
+   "voted": 0.7118,
+   "swapped": 0.0921,
+   "dice": 0.6943,
+   "thin_found": 0.49240288981760455,
+   "thin_right_class": 0.8211724455556286,
+   "false_share": 0.10597088457191434,
+   "vessel": 0.7916466820410114,
+   "best_epoch": 121,
+   "minutes": 5.5
+  },
+  "úsečky, konvoluce 42": {
+   "voted": 0.7185,
+   "swapped": 0.1181,
+   "dice": 0.7113,
+   "thin_found": 0.5347134480189198,
+   "thin_right_class": 0.771887306876704,
+   "false_share": 0.11725379390020553,
+   "vessel": 0.8092782642287663,
+   "best_epoch": 232,
+   "minutes": 17.4
+  },
+  "úsečky, konvoluce 1": {
+   "voted": 0.729,
+   "swapped": 0.1097,
+   "dice": 0.7189,
+   "thin_found": 0.5804256973466809,
+   "thin_right_class": 0.7651819602589863,
+   "false_share": 0.1531771293960377,
+   "vessel": 0.8185611379198803,
+   "best_epoch": 266,
+   "minutes": 19.1
+  },
+  "úsečky, konvoluce 2": {
+   "voted": 0.7089,
+   "swapped": 0.1272,
+   "dice": 0.6941,
+   "thin_found": 0.5818511679139534,
+   "thin_right_class": 0.7140311804008909,
+   "false_share": 0.17879776017202884,
+   "vessel": 0.8035759247306135,
+   "best_epoch": 116,
+   "minutes": 9.7
+  }
+ },
+ "three together": {
+  "kulaté, morfologie": {
+   "plain": 0.738,
+   "voted": 0.7363,
+   "swapped": 0.0901,
+   "vessels": 0.8141,
+   "dice": 0.738,
+   "thin_found": 0.5254802863899958,
+   "thin_right_class": 0.8402589395807645,
+   "false_share": 0.12856043790843893
+  },
+  "kulaté, konvoluce": {
+   "plain": 0.7276,
+   "voted": 0.7317,
+   "swapped": 0.1116,
+   "vessels": 0.8294,
+   "dice": 0.7276,
+   "thin_found": 0.5899180354423819,
+   "thin_right_class": 0.7878521610192761,
+   "false_share": 0.1566768073012569
+  },
+  "úsečky, morfologie": {
+   "plain": 0.7387,
+   "voted": 0.7515,
+   "swapped": 0.0751,
+   "vessels": 0.8173,
+   "dice": 0.7387,
+   "thin_found": 0.5483526095830499,
+   "thin_right_class": 0.836405529953917,
+   "false_share": 0.12904442563344576
+  },
+  "úsečky, konvoluce": {
+   "plain": 0.7309,
+   "voted": 0.7464,
+   "swapped": 0.0908,
+   "vessels": 0.8255,
+   "dice": 0.7309,
+   "thin_found": 0.5605339035215603,
+   "thin_right_class": 0.7819327245405155,
+   "false_share": 0.13757702803588526
+  }
+ }
+}

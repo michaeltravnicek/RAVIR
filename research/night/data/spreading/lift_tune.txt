@@ -1,0 +1,4 @@
+geo_limited {'dice': 0.858, 'swapped': 0.127, 'vessels': 0.983} 20 s
+unet_large {'dice': 0.876, 'swapped': 0.114, 'vessels': 0.989} 3 s
+lift_morph {'dice': 0.873, 'swapped': 0.113, 'vessels': 0.984} 166 s
+   open directions in vessel pixels, mean of 12: 7.72 turn 0.005 price along 0.182 gain 0.21
