@@ -1,9 +1,8 @@
 # 5. Co dál
 
 ## Nejbližší kroky
-1. **Dokončit pyramidu:** výsledek zapsat do deníku (část 15b) a do reportu 3. Potom v hotové síti vypnout jednotlivá patra a zjistit, která opravdu používá.
-2. **Zjistit, proč morfologie méně zaměňuje tepny a žíly.** V hotových sítích `morph4` vypínat jednotlivé operace (dilatace, eroze, oba top-haty) a sledovat, kdy záměn přibude. Netrénuje se. Vzor: třída `Without` v `morph_preencoder/interpret_ravir.py`.
-3. **Ověřit výsledek na jiných datech s opravdu malými objekty.** Pro diplomku nejdůležitější: 4 testovací snímky nestačí.
+1. **Zjistit, proč morfologie méně zaměňuje tepny a žíly.** V hotových sítích `morph4` vypínat jednotlivé operace (dilatace, eroze, oba top-haty) a sledovat, kdy záměn přibude. Netrénuje se. Vzor: třída `Without` v `morph_preencoder/interpret_ravir.py`.
+2. **Ověřit výsledek na jiných datech s opravdu malými objekty.** Pro diplomku nejdůležitější: 4 testovací snímky nestačí.
 
 ## Datasety s malými objekty
 - **NUDT-SIRST, IRSTD-1k, SIRST:** malé infračervené cíle, světlé tečky na rušivém pozadí. Nejbližší tomu, na co se top-hat tradičně používá. Dostupnost ke stažení zatím neověřená.
@@ -27,6 +26,8 @@ Srovnání na nich: bez bloku, konvoluce, morfologie, plné rozlišení, aspoň 
 | přesná maska jako nápověda | horší než bez nápovědy |
 | zkratka map k výstupu (`+skip`) | beze změny |
 | vstup zvětšený 1,5× při stejném tréninku | horší, výřez vidí moc málo okolí |
+| mapy ve všech patrech encoderu (`+pyramid`) | o 0,013 horší, 0 ze 3 |
+| totéž s atrous konvolucemi (`+atrous`) | o 0,021 horší, jeden start |
 | trénink dvakrát s operací vybranou podle chyby | beze změny |
 
 ## Diplomka

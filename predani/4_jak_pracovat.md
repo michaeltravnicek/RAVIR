@@ -25,7 +25,7 @@ Každý trénink uloží `.json` (čísla), `.npz` (pravděpodobnosti) a `.pt` (
 | `ravir_small.py` | malý U-Net se všemi variantami, **tady se pokračuje** |
 | `ravir_hint.py`, `ravir_aux.py`, `ravir_deep.py` | nápověda, pomocný výstup, pre-encoder před SLOctolyzerem; `ravir_small.py` z nich dědí |
 | `small_compare.py`, `small_pictures.py`, `small_table.py` | vyhodnocení malého U-Netu |
-| `band_after.py`, `detail_after.py` | vyhodnocení pásu, zkratky a zvětšení |
+| `band_after.py`, `detail_after.py`, `pyramid_after.py` | vyhodnocení pásu, zkratky a zvětšení, pyramidy |
 | `deep.py`, `toy.py`, `toy_aux.py` | hračka s malými objekty a hlubší pre-encoder |
 | `lines.py`, `unet_cv.py` | směrové úsečky a celý morfologický U-Net |
 | `interpret_ravir.py` | rozbor pre-encoderu a metrika tenkých cév |
@@ -43,7 +43,7 @@ Pravděpodobnosti foldu 1 (`results/ravir_small/*.npz`) jsou na D, takže `small
 ## MacBook (nevyzkoušeno)
 - `training.py` a `cv.py` čip M poznají samy (`get_device()` vrátí `mps`).
 - **`ravir_small.py` a skripty výzkumu mají napevno `.cuda()` a `torch.autocast("cuda")`.** Před tréninkem na Macu je nahradit zařízením z `training.get_device()` a autocast vypnout, pak ověřit, že stejná síť dá stejnou odpověď jako na procesoru.
-- Vyhodnocení a obrázky běží na procesoru, potřebují jen `.npz` a `.pt` z `results/ravir_small_test/`. Ty si vzít s sebou, na GitHubu nejsou.
+- Vyhodnocení a obrázky běží na procesoru, potřebují jen `.npz` a `.pt` z `results/ravir_small_test/`. Na GitHubu nejsou, jsou v balíčku `RAVIR_na_mac.tar` (1 GB, vytvořený 29. 12. v domovské složce). Na Macu ho rozbalit v kořeni projektu: `tar -xf RAVIR_na_mac.tar`.
 - Výsledky z jiného zařízení neporovnávat přímo se starými: znovu natrénovat i `morph4` a `conv4`.
 
 ## Pasti, do kterých jsme už spadli

@@ -474,3 +474,31 @@ Jinak vše jako část 12b: 18 snímků, 200 epoch, start 42, `own_test`. Srovn�
 **Tréninky:** `morph4+pyramid` a `conv4+pyramid`, starty 42, 1, 2, nastavení jako v části 12b. `pyramid_queue.sh`.
 **Rozhodnutí předem** (Dice po hlasování, `own_test`): *pomohla pyramida,* když je `morph4+pyramid` lepší než `morph4` (0,746) ve všech 3 startech. *Pomohla morfologie,* když je lepší než `conv4+pyramid` ve všech 3 startech. Tenké cévy při stejném podílu falešných jsou druhé měřítko. Potom vypnout jednotlivá patra a zjistit, která síť používá.
 **Pozor:** `own_test` má 4 snímky a tohle je už čtvrtá úprava na nich zkoušená, takže malý zisk nic neznamená.
+
+## 15b. Pyramida, výsledek (29. 12., 2:51), `small_compare.py ravir_small_test`, `pyramid_after.py`, `results/ravir_small_test/pyramid_numbers.json`
+| průměr 3 startů | Dice po hlasování (42 / 1 / 2) | průměr | zaměněno | tenké cévy |
+|---|---|---|---|---|
+| `morph4` | 0,747 / 0,740 / 0,751 | **0,746** | **8,9 %** | **60,8 %** |
+| `morph4+pyramid` | 0,737 / 0,727 / 0,734 | 0,733 | 10,0 % | 58,9 % |
+| `conv4` | 0,728 / 0,716 / 0,728 | 0,724 | 11,2 % | 60,3 % |
+| `conv4+pyramid` | 0,716 / 0,715 / 0,727 | 0,719 | 11,4 % | 60,8 % |
+- **Podmínka „pomohla pyramida“ splněná není,** `morph4+pyramid` je horší než `morph4` ve všech 3 startech (−0,013), i v záměnách a tenkých cévách.
+- **Morfologie proti konvoluci je zase lepší ve všech 3 startech** (+0,014), ale našla méně tenkých cév (−1,9 bodu, 0 ze 3).
+- Síť cesty používá: bez všech pater spadne Dice na 0,33 až 0,41, bez jednoho patra obvykle o 0,01 až 0,06. Nejméně se projeví 1/8 a 1/16, někdy je výsledek bez nich stejný nebo lepší. Maximum, minimum i průměr mají skoro stejně velké váhy.
+- Domněnka: informaci už síť dostává z upraveného snímku a horního patra, cesty navíc jen nahradí to, co uměla i bez nich.
+- **Poučení o postupu:** stačil jeden start jen s morfologií. Příště nejdřív ten, konvoluci a další starty až při zlepšení.
+
+## 16. Atrous konvoluce ve všech patrech, `+atrous` (nápad uživatele, 29. 12., plán napsaný před tréninkem)
+Jako pyramida, ale mapy se zmenší jen průměrem a pak jdou v každém patře přes konvoluce 3×3 s rozestupy 1, 2, 4 a 8. Patra vidí okolí 34, 68, 136 a 272 pixelů snímku (změřeno). 454 172 parametrů, na začátku odpovídá přesně jako `morph4` (`ravir_atrous_check.py`).
+**Proč:** zisk morfologie je z menší záměny tepen a žil a o té rozhoduje okolí. **Čekáme:** spíš nic, nižší patra U-Netu okolí už vidí a snímků je málo.
+**Trénink:** jen `morph4+atrous`, start 42, `own_test`. Srovnání: `morph4` start 42 má 0,747, zaměněno 9,2 %, tenké cévy 61,7 %.
+**Rozhodnutí předem:** další starty a konvoluce jen tehdy, když bude Dice po hlasování vyšší než 0,757 (o víc než 0,01). Jinak nápad končí.
+
+## 16b. Atrous, výsledek (29. 12., 3:27), start 42
+| | Dice po hlasování | před | zaměněno | tenké cévy | po snímcích | chyba na konci tréninku |
+|---|---|---|---|---|---|---|
+| `morph4` | **0,747** | 0,722 | **9,2 %** | **61,7 %** | 0,787 / 0,795 / 0,771 / 0,635 | 0,596 |
+| `morph4+pyramid` | 0,737 | 0,722 | 9,6 % | 60,0 % | 0,759 / 0,828 / 0,784 / 0,576 | 0,583 |
+| `morph4+atrous` | 0,726 | 0,719 | 11,5 % | 60,0 % | 0,781 / 0,758 / 0,793 / 0,569 | 0,587 |
+- **Hranice 0,757 nedosažená, nápad končí** (rozhodnuto předem). Širší okolí záměny nesnížilo, naopak jich přibylo.
+- Obě sítě s cestami navíc mají nižší chybu na tréninku a horší výsledek na testu. To odpovídá přeučení, rozdíl v chybě je ale malý a je to jeden start.

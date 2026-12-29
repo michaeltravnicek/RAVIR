@@ -6,9 +6,9 @@ Tenhle soubor čte Claude na začátku každé práce. Je napsaný tak, aby sta�
 
 1. **Soutěžní úloha a report jsou hotové.** `report.ipynb` je odevzdaný na univerzitu, do jeho textu se nesahá bez výslovného přání.
 2. **Teď běží výzkum:** pomůže matematická morfologie (dilatace, eroze, top-haty) uvnitř neuronové sítě? Uživatel zvažuje **diplomku** v tomto směru.
-3. **Hlavní výsledek:** malý morfologický blok (pre-encoder, 16 tisíc parametrů) před malým U-Netem učeným od nuly je na RAVIR lepší než stejně velký konvoluční, **v 8 z 8 startů** na dvou různých sadách čtyř snímků (o 0,016 a 0,022 Dice). Zisk je z menší záměny tepen a žil, ne z tenkých cév.
+3. **Hlavní výsledek:** malý morfologický blok (pre-encoder, 16 tisíc parametrů) před malým U-Netem učeným od nuly je na RAVIR lepší než stejně velký konvoluční, **v 8 z 8 startů** na dvou různých sadách čtyř snímků (o 0,016 a 0,022 Dice), a s pyramidou znovu 3 ze 3. Zisk je z menší záměny tepen a žil, ne z tenkých cév.
 4. **Před velkou předtrénovanou sítí (SLOctolyzer) blok nepomáhá.**
-5. **Poslední pokus:** `+pyramid`, mapy pre-encoderu ve všech patrech encoderu. Stav a výsledek jsou v `predani/3_morfologie_na_RAVIR.md` a v části 15 deníku.
+5. **Žádný přídavek k `morph4` ho nepřekonal:** maska jako nápověda, pás, zkratka k výstupu, zvětšený vstup, pyramida (mapy ve všech patrech encoderu) ani atrous konvoluce v nich. Nejlepší je nejjednodušší verze.
 
 ## Co číst
 
@@ -37,7 +37,8 @@ Starší deníky: `research/LOG.md`, `research/night/LOG.md`. Podrobné HTML rep
 
 - **Hypotézu a podmínku úspěchu zapsat do deníku před tréninkem.** Výsledek zapsat vždy, i když nevyjde.
 - Morfologie se srovnává se **stejně velkou konvolucí** na stejném místě sítě, ne jen se sítí bez bloku.
-- Aspoň tři starty, porovnávat po dvojicích se stejným startem. Jeden start je náznak. Rozdíl Dice pod 0,01 nic neznamená.
+- **Šetřit čas:** novou úpravu nejdřív natrénovat jednou a jen s morfologií. Konvoluci a další starty pouštět, až když vypadá lépe než dosavadní `morph4`.
+- Pro závěr aspoň tři starty, porovnávat po dvojicích se stejným startem. Jeden start je náznak. Rozdíl Dice pod 0,01 nic neznamená.
 - Pevný počet epoch, žádný výběr nejlepší epochy podle vyhodnocovaných snímků.
 - `own_test` má jen 4 snímky a zkoušelo se na nich už několik úprav, takže malé zisky nebrat vážně.
 - Před tréninkem zkontrolovat, že nová větev opravdu běží, má gradient a že starší varianty odpovídají stejně (vzory: `morph_preencoder/ravir_*_check.py`).

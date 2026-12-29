@@ -13,6 +13,8 @@
 #   +pyramid: the 32 maps of the pre-encoder go also into the four smaller levels of the encoder (1/2, 1/4, 1/8, 1/16). Each map is reduced by the
 #   maximum (dilation), the minimum (erosion) and the average, a 1x1 convolution from zero turns these 96 maps into the width of the level and they
 #   are added to its input, so the network starts as the one without +pyramid
+#   +atrous: as +pyramid, but the maps are reduced only by the average and then go through 3x3 convolutions with the distances 1, 2, 4 and 8 between
+#   the points, so every level sees near and far surroundings at once (up to 128 pixels of the picture in the lowest level)
 import argparse
 import json
 import time
@@ -70,6 +72,26 @@ class Pyramid(nn.Module):
         return [level(torch.cat([F.max_pool2d(x, k), -F.max_pool2d(-x, k), F.avg_pool2d(x, k)], 1)) for level, k in zip(self.levels, (2, 4, 8, 16))]
 
 
+class Atrous(nn.Module):
+    """As Pyramid, with depthwise atrous convolutions on the reduced maps instead of the maximum and the minimum."""
+    RATES = (1, 2, 4, 8)
+
+    def __init__(self, maps: int, widths: tuple[int, ...]):
+        super().__init__()
+        self.around = nn.ModuleList(nn.ModuleList(nn.Sequential(nn.Conv2d(maps, maps, 3, padding=d, dilation=d, groups=maps, bias=False),
+                                                                nn.BatchNorm2d(maps), nn.ReLU()) for d in self.RATES) for _ in widths)
+        self.last = nn.ModuleList(nn.Conv2d(len(self.RATES) * maps, w, 1, bias=False) for w in widths)
+        for last in self.last:
+            nn.init.zeros_(last.weight)
+
+    def forward(self, x: Tensor) -> list[Tensor]:
+        out = []
+        for around, last, k in zip(self.around, self.last, (2, 4, 8, 16)):
+            small = F.avg_pool2d(x, k)
+            out.append(last(torch.cat([a(small) for a in around], 1)))
+        return out
+
+
 def unet_with(unet: MorphUNet, x: Tensor, added: list[Tensor]) -> Tensor:
     """MorphUNet.forward(), only with something added to the inputs of the smaller levels."""
     skips = []
@@ -97,6 +119,8 @@ class SmallNetwork(h.HintNetwork):
         if self.around is not None:
             nn.init.zeros_(self.around.weight)
         self.pyramid = Pyramid(self.pre.last.in_channels, WIDTHS[:-1]) if "pyramid" in variant else None
+        if "atrous" in variant:
+            self.pyramid = Atrous(self.pre.last.in_channels, WIDTHS[:-1])
         h.HintNetwork.current = self
 
     def train(self, mode: bool = True):

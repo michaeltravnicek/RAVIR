@@ -11,7 +11,7 @@ snímek → pre-encoder → upravený snímek → malý U-Net → pozadí / tepn
 - Trénink: 200 epoch bez výběru nejlepší, OneCycle 0,001, dávka 2, chyba CE + Dice + clDice.
 - Schéma: `morph_preencoder/results/ravir_small_test/5_architektura.png`, s pyramidou `7_pyramida.png`.
 
-**Jména variant:** `none0` bez bloku, `morph4` a `conv4` pre-encoder se 4 bloky, přípony `+aux` pomocný výstup, `+thin` větší váha tenkých cév v pomocné chybě, `+hint` maska jako mizející nápověda, `+band` nápověda jako pás, `+skip` zkratka k výstupu, `+zoom` zvětšený vstup, `+pyramid` mapy ve všech patrech.
+**Jména variant:** `none0` bez bloku, `morph4` a `conv4` pre-encoder se 4 bloky, přípony `+aux` pomocný výstup, `+thin` větší váha tenkých cév v pomocné chybě, `+hint` maska jako mizející nápověda, `+band` nápověda jako pás, `+skip` zkratka k výstupu, `+zoom` zvětšený vstup, `+pyramid` mapy ve všech patrech, `+atrous` totéž s atrous konvolucemi.
 
 ## A. Fold 1, celé snímky zmenšené na 512×512, 5 startů (`results/ravir_small/`)
 | Varianta | Dice po hlasování | Zaměněno | Tenké cévy |
@@ -51,7 +51,18 @@ snímek → pre-encoder → upravený snímek → malý U-Net → pozadí / tepn
 Důvod: kontrast tenkých cév na 1/8 je 0,18 ve zmenšeném snímku, ale 1,16, když se top-hat spočítá v plném rozlišení a zmenší až potom.
 
 <!-- PYRAMIDA -->
-**Stav: trénuje se** (starty 42, 1, 2, spuštěno 29. 12. v 1:59). Podmínka úspěchu: lepší než `morph4` ve všech 3 startech, pro morfologii navíc lepší než `conv4+pyramid`.
+**Nepomohla** (starty 42, 1, 2):
+
+| Varianta | Dice po hlasování | Zaměněno | Tenké cévy |
+|---|---|---|---|
+| **`morph4`** | **0,746** | 8,9 % | 60,8 % |
+| `morph4+pyramid` | 0,733 | 10,0 % | 58,9 % |
+| `conv4` | 0,724 | 11,2 % | 60,3 % |
+| `conv4+pyramid` | 0,719 | 11,4 % | 60,8 % |
+
+Horší než `morph4` ve všech 3 startech. Síť cesty používá (bez nich Dice 0,33 až 0,41), ale nic nového jí nedají. Morfologie zase porazila konvoluci, 3 ze 3.
+
+**Atrous konvoluce** v těch samých cestách (`morph4+atrous`, rozestupy 1, 2, 4, 8, jeden start 42): Dice 0,726 proti 0,747, zaměněno 11,5 % proti 9,2 %. Širší okolí nepomohlo.
 <!-- /PYRAMIDA -->
 
 ## D. Velké a jiné sítě
